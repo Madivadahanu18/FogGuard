@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import clsx from 'clsx';
 import {
   AlertTriangle,
+  Camera,
   CloudFog,
   Compass,
   Info,
@@ -14,6 +15,12 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom';
+import { InstallPromptBanner } from '@/features/offline/InstallPromptBanner';
+import { OfflinePackBanner } from '@/features/offline/OfflinePackBanner';
+import { CrashPromptOverlay } from '@/features/sos/CrashPromptOverlay';
+import { CrashDetector } from '@/features/sos/crash';
+import { selectProvider } from '@/lib/api';
+import { offlineReportQueue } from '@/lib/cache/offlineReportQueue';
 import { useAppStore, useToastStore } from '@/store';
 
 interface NavItem {
@@ -35,6 +42,7 @@ const NAV_ITEMS: NavItem[] = [
     icon: MessageSquareWarning,
     mobileNav: true,
   },
+  { to: '/camera', label: 'Camera check', shortLabel: 'Camera', icon: Camera, mobileNav: false },
   { to: '/sos', label: 'SOS & Help', shortLabel: 'SOS', icon: PhoneCall, mobileNav: false },
   { to: '/admin', label: 'Admin review', shortLabel: 'Admin', icon: ShieldCheck, mobileNav: false },
   { to: '/about', label: 'About & Sources', shortLabel: 'About', icon: Info, mobileNav: true },
@@ -46,10 +54,43 @@ export function AppShell() {
 
   const mode = useAppStore((state) => state.mode);
   const isOnline = useAppStore((state) => state.isOnline);
+  const speedKmh = useAppStore((state) => state.speedKmh);
+  const crashPromptOpen = useAppStore((state) => state.crashPromptOpen);
   const setMode = useAppStore((state) => state.setMode);
   const toggleMode = useAppStore((state) => state.toggleMode);
   const setIsOnline = useAppStore((state) => state.setIsOnline);
+  const setCrashPromptOpen = useAppStore((state) => state.setCrashPromptOpen);
   const pushToast = useToastStore((state) => state.pushToast);
+
+  const crashDetectorRef = useRef<CrashDetector | null>(null);
+  if (!crashDetectorRef.current) {
+    crashDetectorRef.current = new CrashDetector();
+  }
+
+  useEffect(() => {
+    if (!crashPromptOpen) {
+      crashDetectorRef.current?.reset();
+    }
+  }, [crashPromptOpen]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) {
+      return;
+    }
+    const onMotion = (event: DeviceMotionEvent) => {
+      const accel = event.acceleration ?? event.accelerationIncludingGravity;
+      if (!accel) return;
+      const detected = crashDetectorRef.current?.evaluateSample({
+        accel: { x: accel.x, y: accel.y, z: accel.z },
+        speedKmh: useAppStore.getState().speedKmh,
+      });
+      if (detected) {
+        setCrashPromptOpen(true);
+      }
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [setCrashPromptOpen]);
 
   const demoParam = searchParams.get('demo') === '1';
 
@@ -67,6 +108,23 @@ export function AppShell() {
         description: 'Live weather and route updates are available.',
         variant: 'success',
       });
+      const state = useAppStore.getState();
+      const activeProvider = selectProvider(state.mode);
+      void offlineReportQueue
+        .flush(async (input) => {
+          const created = await activeProvider.createReport(input);
+          useAppStore.setState((prev) => ({ reports: [created, ...prev.reports] }));
+          return created;
+        })
+        .then(({ sentCount }) => {
+          if (sentCount > 0) {
+            pushToast({
+              title: `Sent ${sentCount} queued ${sentCount === 1 ? 'report' : 'reports'}`,
+              description: 'Offline reports synced.',
+              variant: 'success',
+            });
+          }
+        });
     };
     const handleOffline = () => {
       setIsOnline(false);
@@ -103,13 +161,23 @@ export function AppShell() {
     });
   };
 
+  const isDrivingLocked = location.pathname === '/drive' && speedKmh > 10;
+
   const hideFloatingSos =
-    location.pathname.startsWith('/share') || location.pathname.startsWith('/admin');
+    isDrivingLocked ||
+    location.pathname.startsWith('/share') ||
+    location.pathname.startsWith('/admin');
 
   const mobileItems = NAV_ITEMS.filter((item) => item.mobileNav);
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-50">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-slate-950"
+      >
+        Skip to main content
+      </a>
       <div className="sticky top-0 z-40">
         {mode === 'demo' ? (
           <div
@@ -175,6 +243,7 @@ export function AppShell() {
             </div>
           </div>
         </header>
+        <InstallPromptBanner />
       </div>
 
       <div className="mx-auto flex w-full max-w-screen-2xl flex-1">
@@ -207,7 +276,8 @@ export function AppShell() {
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 pb-24 pt-5 md:px-8 md:pb-10">
+        <main id="main-content" className="min-w-0 flex-1 px-4 pb-24 pt-5 md:px-8 md:pb-10">
+          <OfflinePackBanner />
           <Outlet />
         </main>
       </div>
@@ -224,33 +294,37 @@ export function AppShell() {
         </Link>
       ) : null}
 
-      <nav
-        aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-900/95 backdrop-blur md:hidden"
-      >
-        <ul className="grid grid-cols-5">
-          {mobileItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.to === '/'}
-                  className={({ isActive }) =>
-                    clsx(
-                      'flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold transition-colors',
-                      isActive ? 'text-amber-300' : 'text-slate-300 hover:text-white',
-                    )
-                  }
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                  <span>{item.shortLabel}</span>
-                </NavLink>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      {!isDrivingLocked ? (
+        <nav
+          aria-label="Mobile navigation"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-900/95 backdrop-blur md:hidden"
+        >
+          <ul className="grid grid-cols-5">
+            {mobileItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.to === '/'}
+                    className={({ isActive }) =>
+                      clsx(
+                        'flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold transition-colors',
+                        isActive ? 'text-amber-300' : 'text-slate-300 hover:text-white',
+                      )
+                    }
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <span>{item.shortLabel}</span>
+                  </NavLink>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      ) : null}
+
+      <CrashPromptOverlay />
     </div>
   );
 }

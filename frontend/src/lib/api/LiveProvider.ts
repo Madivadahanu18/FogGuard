@@ -14,6 +14,7 @@ import type {
   Segment,
   ShareLocation,
   ShareSession,
+  SourceHealthItem,
   StoppedTraffic,
   TelemetryInput,
 } from '@/types/domain';
@@ -144,6 +145,31 @@ export class LiveProvider implements DataProvider {
 
   public getAdminStats(): Promise<ProviderResult<AdminStats>> {
     return this.getWithCache<AdminStats>('admin:stats', '/api/admin/stats');
+  }
+
+  public getSourcesHealth(): Promise<ProviderResult<SourceHealthItem[]>> {
+    return this.getWithCache<SourceHealthItem[]>(
+      'admin:sources-health',
+      '/api/admin/sources-health',
+    );
+  }
+
+  public verifyReport(reportId: string, adminKey?: string): Promise<Report> {
+    const headers = adminKey ? { 'X-Admin-Key': adminKey } : undefined;
+    return this.client.post<Report>(
+      `/api/admin/reports/${encodeURIComponent(reportId)}/verify`,
+      {},
+      headers,
+    );
+  }
+
+  public dismissReport(reportId: string, adminKey?: string): Promise<Report> {
+    const headers = adminKey ? { 'X-Admin-Key': adminKey } : undefined;
+    return this.client.post<Report>(
+      `/api/admin/reports/${encodeURIComponent(reportId)}/dismiss`,
+      {},
+      headers,
+    );
   }
 }
 

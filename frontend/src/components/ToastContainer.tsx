@@ -35,6 +35,9 @@ function ToastCard({ toast }: { toast: ToastItem }) {
   const Icon = style.icon;
 
   useEffect(() => {
+    if (toast.durationMs <= 0) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       dismissToast(toast.id);
     }, toast.durationMs);
@@ -54,6 +57,18 @@ function ToastCard({ toast }: { toast: ToastItem }) {
         <p className="text-sm font-semibold text-white">{toast.title}</p>
         {toast.description ? (
           <p className="mt-0.5 text-xs text-slate-300">{toast.description}</p>
+        ) : null}
+        {toast.action ? (
+          <button
+            type="button"
+            onClick={() => {
+              toast.action?.onClick();
+              dismissToast(toast.id);
+            }}
+            className="mt-2 inline-flex min-h-[32px] items-center rounded-lg bg-amber-400 px-3 py-1 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+          >
+            {toast.action.label}
+          </button>
         ) : null}
       </div>
       <button

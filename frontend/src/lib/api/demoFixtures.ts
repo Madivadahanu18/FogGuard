@@ -1,3 +1,4 @@
+import { buildRouteIndex, interpolateAlongRoute } from '@/lib/geo/route';
 import type {
   AdminStats,
   ConfidenceLevel,
@@ -8,6 +9,7 @@ import type {
   Report,
   RouteSummary,
   Segment,
+  SourceHealthItem,
   StoppedTraffic,
 } from '@/types/domain';
 
@@ -15,44 +17,29 @@ export const DEMO_ROUTE_ID = 'demo-nh65-vja-hyd';
 export const DEMO_TOTAL_DISTANCE_KM = 275;
 export const DEMO_UPDATED_AT = '2026-12-18T03:45:00.000Z';
 
-interface Waypoint {
-  km: number;
-  lat: number;
-  lon: number;
-}
-
-const NH65_WAYPOINTS: Waypoint[] = [
-  { km: 0, lat: 16.5062, lon: 80.648 }, // Vijayawada
-  { km: 18, lat: 16.588, lon: 80.525 }, // Ibrahimpatnam
-  { km: 35, lat: 16.678, lon: 80.382 }, // Kanchikacherla
-  { km: 48, lat: 16.774, lon: 80.285 }, // Nandigama
-  { km: 60, lat: 16.892, lon: 80.098 }, // Jaggayyapeta
-  { km: 66, lat: 16.955, lon: 80.025 }, // Kodad east
-  { km: 90, lat: 17.001, lon: 79.88 }, // Kodad -> Suryapet
-  { km: 138, lat: 17.1415, lon: 79.6236 }, // Suryapet
-  { km: 176, lat: 17.167, lon: 79.429 }, // Nakrekal
-  { km: 206, lat: 17.224, lon: 79.131 }, // Chityal
-  { km: 235, lat: 17.2515, lon: 78.898 }, // Choutuppal
-  { km: 260, lat: 17.333, lon: 78.582 }, // Hayathnagar / LB Nagar
-  { km: 275, lat: 17.385, lon: 78.4867 }, // Hyderabad
+const NH65_POLYLINE: [number, number][] = [
+  [16.5062, 80.648], // Vijayawada
+  [16.588, 80.525], // Ibrahimpatnam
+  [16.678, 80.382], // Kanchikacherla
+  [16.774, 80.285], // Nandigama
+  [16.892, 80.098], // Jaggayyapeta
+  [16.955, 80.025], // Kodad east
+  [17.001, 79.88], // Kodad -> Suryapet
+  [17.1415, 79.6236], // Suryapet
+  [17.167, 79.429], // Nakrekal
+  [17.224, 79.131], // Chityal
+  [17.2515, 78.898], // Choutuppal
+  [17.333, 78.582], // Hayathnagar / LB Nagar
+  [17.385, 78.4867], // Hyderabad
 ];
+
+const NH65_INDEX = buildRouteIndex(NH65_POLYLINE);
 
 export function interpolateNh65Coord(km: number): [number, number] {
   const clamped = Math.max(0, Math.min(DEMO_TOTAL_DISTANCE_KM, km));
-  for (let i = 0; i < NH65_WAYPOINTS.length - 1; i += 1) {
-    const a = NH65_WAYPOINTS[i];
-    const b = NH65_WAYPOINTS[i + 1];
-    if (clamped >= a.km && clamped <= b.km) {
-      const span = b.km - a.km || 1;
-      const ratio = (clamped - a.km) / span;
-      return [
-        Number((a.lat + (b.lat - a.lat) * ratio).toFixed(5)),
-        Number((a.lon + (b.lon - a.lon) * ratio).toFixed(5)),
-      ];
-    }
-  }
-  const last = NH65_WAYPOINTS[NH65_WAYPOINTS.length - 1];
-  return [last.lat, last.lon];
+  const scaledGeoKm = (clamped / DEMO_TOTAL_DISTANCE_KM) * NH65_INDEX.totalKm;
+  const pt = interpolateAlongRoute(NH65_POLYLINE, scaledGeoKm);
+  return [Number(pt.lat.toFixed(5)), Number(pt.lon.toFixed(5))];
 }
 
 interface CorridorRule {
@@ -177,15 +164,20 @@ export const DEMO_ROUTE: RouteSummary = {
   route_id: DEMO_ROUTE_ID,
   from: { lat: 16.5062, lon: 80.648 },
   to: { lat: 17.385, lon: 78.4867 },
+  country_code: 'IN',
   distance_km: DEMO_TOTAL_DISTANCE_KM,
   duration_min: 285,
-  geometry: NH65_WAYPOINTS.map((w) => [w.lat, w.lon]),
+  geometry: NH65_POLYLINE,
 };
 
 export const DEMO_SEGMENTS: Segment[] = buildSegments();
 
 const accidentCoord = interpolateNh65Coord(63);
 const stoppedCoord = interpolateNh65Coord(64.2);
+const fogCoord52 = interpolateNh65Coord(52);
+const stoppedVehCoord72 = interpolateNh65Coord(72);
+const obstacleCoord85 = interpolateNh65Coord(85);
+const animalCoord110 = interpolateNh65Coord(110);
 
 export const DEMO_REPORTS: Report[] = [
   {
@@ -198,8 +190,66 @@ export const DEMO_REPORTS: Report[] = [
     note: 'Multi-vehicle pileup near Jaggayyapeta–Kodad border in very dense fog (<40 m visibility).',
     confirmations: 3,
     confirmed: true,
+    verified: true,
     dismissed: false,
     km_marker: 63,
+    created_at: DEMO_UPDATED_AT,
+  },
+  {
+    id: 'demo-report-fog-52',
+    device_id: 'demo-driver-002',
+    type: 'fog',
+    lat: fogCoord52[0],
+    lon: fogCoord52[1],
+    visibility_class: 'dense',
+    note: 'Dense fog bank past Nandigama bypass.',
+    confirmations: 1,
+    confirmed: false,
+    verified: false,
+    dismissed: false,
+    km_marker: 52,
+    created_at: DEMO_UPDATED_AT,
+  },
+  {
+    id: 'demo-report-stopped-72',
+    device_id: 'demo-driver-003',
+    type: 'stopped_vehicle',
+    lat: stoppedVehCoord72[0],
+    lon: stoppedVehCoord72[1],
+    note: 'Truck parked at Kodad service lane entrance.',
+    confirmations: 2,
+    confirmed: true,
+    verified: false,
+    dismissed: false,
+    km_marker: 72,
+    created_at: DEMO_UPDATED_AT,
+  },
+  {
+    id: 'demo-report-obstacle-85',
+    device_id: 'demo-driver-004',
+    type: 'obstacle',
+    lat: obstacleCoord85[0],
+    lon: obstacleCoord85[1],
+    note: 'Fallen branch on left lane shoulder.',
+    confirmations: 1,
+    confirmed: false,
+    verified: false,
+    dismissed: false,
+    km_marker: 85,
+    created_at: DEMO_UPDATED_AT,
+  },
+  {
+    id: 'demo-report-animal-110',
+    device_id: 'demo-driver-005',
+    type: 'animal',
+    lat: animalCoord110[0],
+    lon: animalCoord110[1],
+    note: 'Cattle crossing reported earlier (already moved off road).',
+    confirmations: 1,
+    confirmed: false,
+    verified: false,
+    dismissed: true,
+    km_marker: 110,
     created_at: DEMO_UPDATED_AT,
   },
 ];
@@ -225,6 +275,7 @@ function makePoi(
     off_road?: boolean;
     verified?: boolean;
     trauma_capable?: boolean;
+    phone?: string;
     address?: string;
   } = {},
 ): Poi {
@@ -238,6 +289,7 @@ function makePoi(
     off_road: options.off_road ?? true,
     verified: options.verified ?? true,
     ...(options.trauma_capable !== undefined ? { trauma_capable: options.trauma_capable } : {}),
+    ...(options.phone ? { phone: options.phone } : {}),
     km_marker: km,
     distance_km: km,
     address: options.address ?? `NH65 Highway Corridor, km ${km}`,
@@ -249,18 +301,22 @@ export const DEMO_POIS: Poi[] = [
   makePoi('demo-hosp-1', 'Vijayawada Apex Trauma Hospital', 'hospital', 4, {
     trauma_capable: true,
     verified: true,
+    phone: '+918662470108',
   }),
   makePoi('demo-hosp-2', 'Nandigama Area Hospital', 'hospital', 49, {
     trauma_capable: false,
     verified: true,
+    phone: '+918678275108',
   }),
   makePoi('demo-hosp-3', 'Kodad Highway Emergency & Trauma Centre', 'hospital', 69, {
     trauma_capable: true,
     verified: true,
+    phone: '+918683255108',
   }),
   makePoi('demo-hosp-4', 'Suryapet District Hospital', 'hospital', 138, {
     trauma_capable: false,
     verified: true,
+    phone: '+918684220108',
   }),
   // 2 clinics
   makePoi('demo-clinic-1', 'Kanchikacherla Primary Care Clinic', 'clinic', 36, { verified: true }),
@@ -295,6 +351,17 @@ export const DEMO_POIS: Poi[] = [
     off_road: true,
     verified: false,
   }),
+  // 2 highway police stations
+  makePoi('demo-police-1', 'Nandigama Highway Patrol Outpost', 'police', 50, {
+    off_road: true,
+    verified: true,
+    phone: '100',
+  }),
+  makePoi('demo-police-2', 'Kodad Highway Police Station', 'police', 71, {
+    off_road: true,
+    verified: true,
+    phone: '+918683255100',
+  }),
 ];
 
 export const DEMO_EMERGENCY_NUMBERS_IN: EmergencyNumbers = {
@@ -306,10 +373,53 @@ export const DEMO_EMERGENCY_NUMBERS_IN: EmergencyNumbers = {
 };
 
 export const DEMO_ADMIN_STATS: AdminStats = {
-  reports_24h: 1,
-  confirmed: 1,
-  dismissed: 0,
+  reports_24h: DEMO_REPORTS.length,
+  confirmed: DEMO_REPORTS.filter((r) => r.confirmed && !r.dismissed).length,
+  dismissed: DEMO_REPORTS.filter((r) => r.dismissed).length,
   active_fog_segments: DEMO_SEGMENTS.filter(
     (s) => s.level !== 'none_reported' && s.level !== 'no_data',
   ).length,
+  reports_by_type: {
+    accident: 1,
+    fog: 1,
+    stopped_vehicle: 1,
+    obstacle: 1,
+    animal: 1,
+  },
 };
+
+export function getDemoSourcesHealth(nowMs = Date.now()): SourceHealthItem[] {
+  const minAgo = (m: number) => new Date(nowMs - m * 60_000).toISOString();
+  return [
+    {
+      name: 'Open-Meteo',
+      status: 'healthy',
+      last_success_at: minAgo(2),
+      detail: 'Hourly visibility, dew point, and wind OK',
+    },
+    {
+      name: 'METAR',
+      status: 'degraded',
+      last_success_at: minAgo(18),
+      detail: 'VOBZ airport station timeout; serving cached observation',
+    },
+    {
+      name: 'OSRM',
+      status: 'healthy',
+      last_success_at: minAgo(1),
+      detail: 'Route geometry latency 185 ms',
+    },
+    {
+      name: 'Overpass',
+      status: 'healthy',
+      last_success_at: minAgo(4),
+      detail: 'Hospitals, police, and off-road stops synced',
+    },
+    {
+      name: 'DynamoDB',
+      status: 'healthy',
+      last_success_at: minAgo(1),
+      detail: 'Geohash-5 partition reads/writes nominal',
+    },
+  ];
+}

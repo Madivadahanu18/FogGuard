@@ -96,4 +96,21 @@ export const handlers = [
     const result = await demoProvider.getAdminStats();
     return HttpResponse.json(result.data);
   }),
+
+  http.get('*/api/admin/sources-health', async () => {
+    const result = await demoProvider.getSourcesHealth();
+    return HttpResponse.json(result.data);
+  }),
+
+  http.post('*/api/admin/reports/:id/verify', async ({ params, request }) => {
+    const key = request.headers.get('X-Admin-Key') ?? undefined;
+    const report = await demoProvider.verifyReport(String(params.id), key);
+    return HttpResponse.json(report);
+  }),
+
+  http.post('*/api/admin/reports/:id/dismiss', async ({ params, request }) => {
+    const key = request.headers.get('X-Admin-Key') ?? undefined;
+    const report = await demoProvider.dismissReport(String(params.id), key);
+    return HttpResponse.json(report);
+  }),
 ];

@@ -22,6 +22,7 @@ export interface RouteSummary {
   route_id: string;
   from: LatLon;
   to: LatLon;
+  country_code?: string;
   distance_km?: number;
   duration_min?: number;
   geometry?: [number, number][];
@@ -50,6 +51,7 @@ export interface Poi {
   off_road: boolean;
   verified: boolean;
   trauma_capable?: boolean;
+  phone?: string;
   distance_km?: number;
   km_marker?: number;
   address?: string;
@@ -82,6 +84,7 @@ export interface Report {
   note?: string;
   confirmations: number;
   confirmed?: boolean;
+  verified?: boolean;
   dismissed?: boolean;
   km_marker?: number;
   created_at: string;
@@ -128,7 +131,17 @@ export interface AdminStats {
   confirmed: number;
   dismissed: number;
   active_fog_segments: number;
+  reports_by_type?: Record<string, number>;
   [key: string]: unknown;
+}
+
+export type SourceHealthStatus = 'healthy' | 'degraded' | 'down';
+
+export interface SourceHealthItem {
+  name: string;
+  status: SourceHealthStatus;
+  last_success_at: string | null;
+  detail?: string;
 }
 
 export interface UserPosition {

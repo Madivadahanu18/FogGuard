@@ -63,7 +63,7 @@ export const FOG_LEVEL_TOKENS: Record<FogLevel, FogLevelToken> = {
     dashArray: undefined,
     patternLabel: 'Solid line',
     visibilityRange: '≥ 1000 m',
-    badgeClassName: 'border-emerald-200 bg-[#16A34A] text-white',
+    badgeClassName: 'border-emerald-200 bg-[#16A34A] text-slate-950',
   },
   no_data: {
     level: 'no_data',

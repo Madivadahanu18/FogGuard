@@ -12,6 +12,7 @@ import type {
   Segment,
   ShareLocation,
   ShareSession,
+  SourceHealthItem,
   StoppedTraffic,
   TelemetryInput,
 } from '@/types/domain';
@@ -60,4 +61,10 @@ export interface DataProvider {
   getShare(shareId: string): Promise<ProviderResult<ShareLocation>>;
 
   getAdminStats(): Promise<ProviderResult<AdminStats>>;
+
+  getSourcesHealth(): Promise<ProviderResult<SourceHealthItem[]>>;
+
+  verifyReport(reportId: string, adminKey?: string): Promise<Report>;
+
+  dismissReport(reportId: string, adminKey?: string): Promise<Report>;
 }

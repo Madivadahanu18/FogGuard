@@ -28,6 +28,7 @@ export interface AppState {
   voiceEnabled: boolean;
   voiceLang: string;
   isOnline: boolean;
+  crashPromptOpen: boolean;
 
   setMode: (mode: AppMode) => void;
   toggleMode: () => void;
@@ -39,6 +40,7 @@ export interface AppState {
   setVoiceEnabled: (enabled: boolean) => void;
   setVoiceLang: (lang: string) => void;
   setIsOnline: (isOnline: boolean) => void;
+  setCrashPromptOpen: (open: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -52,6 +54,7 @@ export const useAppStore = create<AppState>((set) => ({
   voiceEnabled: true,
   voiceLang: 'en-IN',
   isOnline: getInitialOnline(),
+  crashPromptOpen: false,
 
   setMode: (mode) => set({ mode }),
   toggleMode: () => set((state) => ({ mode: state.mode === 'live' ? 'demo' : 'live' })),
@@ -63,4 +66,5 @@ export const useAppStore = create<AppState>((set) => ({
   setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled }),
   setVoiceLang: (voiceLang) => set({ voiceLang }),
   setIsOnline: (isOnline) => set({ isOnline }),
+  setCrashPromptOpen: (crashPromptOpen) => set({ crashPromptOpen }),
 }));

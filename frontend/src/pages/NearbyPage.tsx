@@ -1,16 +1,19 @@
-import { PagePlaceholder } from '@/components/PagePlaceholder';
+import { NearbyPanel } from '@/features/nearby/NearbyPanel';
 
 export function NearbyPage() {
   return (
-    <PagePlaceholder
-      title="Nearby Off-Road Stops & Services"
-      subtitle="Off-road fuel stations, rest areas, services, toll plazas, hospitals, clinics, and police stations."
-      routeTag="ROUTE /nearby"
-    >
-      <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 p-6 text-sm text-slate-300">
-        Off-road stopping locations (never road shoulders) and emergency medical facilities will
-        render here.
-      </div>
-    </PagePlaceholder>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+      <header>
+        <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          Nearby Medical, Off-Road Stops &amp; Police
+        </h1>
+        <p className="mt-1 text-sm text-slate-300">
+          Trauma hospitals, clinics, off-road stopping plazas, police stations, and country
+          emergency helplines along your corridor.
+        </p>
+      </header>
+
+      <NearbyPanel />
+    </div>
   );
 }

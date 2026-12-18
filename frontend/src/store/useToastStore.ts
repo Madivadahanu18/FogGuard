@@ -2,12 +2,18 @@ import { create } from 'zustand';
 
 export type ToastVariant = 'info' | 'success' | 'warning' | 'error';
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface ToastItem {
   id: string;
   title: string;
   description?: string;
   variant: ToastVariant;
   durationMs: number;
+  action?: ToastAction;
 }
 
 interface ToastState {
@@ -27,6 +33,7 @@ export const useToastStore = create<ToastState>((set) => ({
       description: toast.description,
       variant: toast.variant,
       durationMs: toast.durationMs ?? 4000,
+      action: toast.action,
     };
     set((state) => ({ toasts: [...state.toasts.slice(-3), item] }));
     return id;
