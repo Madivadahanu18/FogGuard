@@ -122,20 +122,20 @@ export function AdminPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-xl flex-col gap-5" data-testid="admin-page">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-burnt/60 bg-concrete p-4 sm:p-5">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="text-2xl font-extrabold tracking-tight text-burnt">
             Corridor Moderation &amp; Health
           </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-300">
+          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-burnt/85">
             <DataAge fetchedAt={meta.fetchedAt} stale={meta.stale} />
             <span>· Auto-refreshes every 30 s · No user accounts</span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5">
-            <KeyRound className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <div className="flex items-center gap-2 rounded-xl border border-burnt bg-concrete px-3 py-1.5">
+            <KeyRound className="h-4 w-4 shrink-0 text-burnt" aria-hidden="true" />
             <label htmlFor="moderator-key-input" className="sr-only">
               Moderator key (sessionStorage only)
             </label>
@@ -146,14 +146,14 @@ export function AdminPage() {
               onChange={(e) => handleModeratorKeyChange(e.target.value)}
               placeholder="Moderator key (optional)"
               data-testid="moderator-key-input"
-              className="w-44 bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+              className="w-44 bg-transparent text-xs text-burnt placeholder:text-burnt/70 focus:outline-none"
             />
           </div>
 
           <button
             type="button"
             onClick={() => void loadDashboard()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-100 hover:bg-slate-800"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-1.5 text-xs font-bold text-burnt hover:bg-sage/80"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Refresh</span>
@@ -161,7 +161,7 @@ export function AdminPage() {
 
           <Link
             to="/admin/camera-test"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/30"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-1.5 text-xs font-bold text-burnt hover:bg-sage/80"
           >
             <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Camera Calibration</span>
@@ -177,14 +177,14 @@ export function AdminPage() {
         <div
           role="alert"
           data-testid="admin-auth-error"
-          className="rounded-2xl border border-red-500 bg-red-950/75 px-4 py-3 text-sm font-semibold text-red-100"
+          className="rounded-2xl border-2 border-red-700 bg-red-700 px-4 py-3 text-sm font-semibold text-white"
         >
           {authError}
         </div>
       ) : null}
 
       {loading && !stats ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center text-sm text-slate-300">
+        <div className="rounded-2xl border border-concrete bg-concrete p-8 text-center text-sm text-burnt/85">
           Loading moderation dashboard…
         </div>
       ) : (

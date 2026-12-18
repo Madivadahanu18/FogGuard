@@ -423,7 +423,7 @@ export function DrivePage() {
           onClick={() => void handleVoiceReport()}
           disabled={reportingVoice}
           data-testid="drive-voice-report-btn"
-          className="inline-flex min-h-[64px] items-center justify-center gap-3 rounded-2xl border-2 border-amber-200 bg-amber-500 px-6 py-4 text-xl font-black uppercase tracking-wide text-slate-950 shadow-xl hover:bg-amber-400 disabled:opacity-60"
+          className="inline-flex min-h-[64px] items-center justify-center gap-3 rounded-2xl border-2 border-burnt bg-burnt px-6 py-4 text-xl font-black uppercase tracking-wide text-sage shadow-xl hover:bg-burnt/85 disabled:bg-concrete/60 disabled:text-burnt/50"
         >
           <Mic className="h-6 w-6 shrink-0" aria-hidden="true" />
           <span>{reportingVoice ? 'Listening…' : 'Voice report'}</span>
@@ -457,7 +457,7 @@ export function DrivePage() {
 
           <section
             aria-label="Voice and screen controls"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-burnt/60 bg-concrete p-4"
           >
             <div className="flex flex-wrap items-center gap-3">
               <button
@@ -469,28 +469,28 @@ export function DrivePage() {
                   setVoiceEnabled(!voiceEnabled);
                 }}
                 data-testid="voice-mute-btn"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-bold text-slate-100 hover:bg-slate-800"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-burnt bg-sage px-4 py-2 text-sm font-bold text-burnt hover:bg-sage/80"
               >
                 {voiceEnabled ? (
                   <>
-                    <Volume2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                    <Volume2 className="h-4 w-4 text-burnt" aria-hidden="true" />
                     <span>Voice alerts on</span>
                   </>
                 ) : (
                   <>
-                    <VolumeX className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <VolumeX className="h-4 w-4 text-burnt/80" aria-hidden="true" />
                     <span>Muted</span>
                   </>
                 )}
               </button>
 
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+              <label className="flex items-center gap-2 text-sm font-semibold text-burnt">
                 <span>Language</span>
                 <select
                   value={voiceLang}
                   onChange={(e) => setVoiceLang(e.target.value)}
                   data-testid="voice-lang-select"
-                  className="min-h-[44px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white"
+                  className="min-h-[44px] rounded-xl border border-burnt bg-concrete px-3 py-1.5 text-sm text-burnt"
                 >
                   {VOICE_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
@@ -501,9 +501,9 @@ export function DrivePage() {
               </label>
             </div>
 
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-burnt/85">
               Screen wake lock:{' '}
-              <strong className="text-slate-200">
+              <strong className="text-burnt">
                 {!wakeLockSupported ? 'Unsupported' : wakeLockActive ? 'Active' : 'Standby'}
               </strong>
             </div>
@@ -512,12 +512,12 @@ export function DrivePage() {
           {voiceHistory.length > 0 ? (
             <section
               aria-label="Recent voice announcements"
-              className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+              className="rounded-2xl border border-burnt/60 bg-concrete p-4"
             >
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-burnt">
                 Recent Voice Announcements
               </h2>
-              <ul className="mt-2 space-y-1 text-sm text-slate-200">
+              <ul className="mt-2 space-y-1 text-sm text-burnt">
                 {voiceHistory.map((item, idx) => (
                   <li key={`${idx}-${item}`}>• {item}</li>
                 ))}

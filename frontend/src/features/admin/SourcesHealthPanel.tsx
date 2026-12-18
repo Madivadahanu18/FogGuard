@@ -8,9 +8,9 @@ interface SourcesHealthPanelProps {
 }
 
 const STATUS_STYLE: Record<SourceHealthStatus, string> = {
-  healthy: 'border-emerald-400/60 bg-emerald-950/70 text-emerald-200',
-  degraded: 'border-amber-400/70 bg-amber-950/80 text-amber-200',
-  down: 'border-red-500 bg-red-950/80 text-red-200',
+  healthy: 'border-burnt bg-burnt text-sage',
+  degraded: 'border-amber-600 bg-yellow-400 text-black',
+  down: 'border-red-700 bg-red-600 text-white',
 };
 
 export function SourcesHealthPanel({ sources }: SourcesHealthPanelProps) {
@@ -18,27 +18,27 @@ export function SourcesHealthPanel({ sources }: SourcesHealthPanelProps) {
     <section
       aria-label="Data sources health"
       data-testid="sources-health-panel"
-      className="rounded-2xl border border-slate-800 bg-slate-900 p-4"
+      className="rounded-2xl border border-burnt/60 bg-concrete p-4"
     >
       <div className="mb-3 flex items-center gap-2">
-        <Server className="h-4 w-4 text-sky-400" aria-hidden="true" />
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-white">
+        <Server className="h-4 w-4 text-burnt" aria-hidden="true" />
+        <h2 className="text-sm font-extrabold uppercase tracking-wider text-burnt">
           Data Sources Health
         </h2>
       </div>
 
       {sources.length === 0 ? (
-        <p className="text-xs text-slate-400">No health telemetry available.</p>
+        <p className="text-xs text-burnt/85">No health telemetry available.</p>
       ) : (
         <ul className="space-y-2.5">
           {sources.map((src) => (
             <li
               key={src.name}
               data-testid={`source-health-${src.name.toLowerCase()}`}
-              className="rounded-xl border border-slate-800 bg-slate-950/80 p-3"
+              className="rounded-xl border border-concrete bg-sage p-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-white">{src.name}</span>
+                <span className="text-sm font-bold text-burnt">{src.name}</span>
                 <span
                   className={clsx(
                     'rounded-full border px-2.5 py-0.5 text-xs font-extrabold capitalize',
@@ -48,10 +48,10 @@ export function SourcesHealthPanel({ sources }: SourcesHealthPanelProps) {
                   {src.status}
                 </span>
               </div>
-              <div className="mt-1 text-xs text-slate-300">
+              <div className="mt-1 text-xs font-medium text-burnt">
                 {formatLastSuccess(src.last_success_at)}
               </div>
-              {src.detail ? <p className="mt-0.5 text-xs text-slate-400">{src.detail}</p> : null}
+              {src.detail ? <p className="mt-0.5 text-xs text-burnt/85">{src.detail}</p> : null}
             </li>
           ))}
         </ul>

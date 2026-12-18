@@ -59,7 +59,7 @@ export function ReportsMapLayer({
               center={[report.lat, report.lon]}
               radius={10}
               pathOptions={{
-                color: '#FFFFFF',
+                color: '#9CAF88',
                 weight: 2,
                 fillColor: color,
                 fillOpacity: 0.9,
@@ -67,27 +67,25 @@ export function ReportsMapLayer({
             >
               {!confirmed ? (
                 <Tooltip permanent direction="top" offset={[0, -10]}>
-                  <span className="text-xs font-bold text-slate-950">
-                    {typeLabel} · Unconfirmed
-                  </span>
+                  <span className="text-xs font-bold text-burnt">{typeLabel} · Unconfirmed</span>
                 </Tooltip>
               ) : (
                 <Tooltip direction="top" offset={[0, -10]}>
-                  <span className="text-xs font-bold text-slate-950">
+                  <span className="text-xs font-bold text-burnt">
                     {typeLabel} · Confirmed ({report.confirmations})
                   </span>
                 </Tooltip>
               )}
 
               <Popup>
-                <div className="min-w-[200px] space-y-2 text-slate-900">
+                <div className="min-w-[200px] space-y-2 text-burnt">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="text-sm font-extrabold">{typeLabel}</strong>
                     <span
                       className={
                         confirmed
-                          ? 'rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900'
-                          : 'rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900'
+                          ? 'rounded-full bg-burnt px-2 py-0.5 text-[11px] font-bold text-sage'
+                          : 'rounded-full bg-sage px-2 py-0.5 text-[11px] font-bold text-burnt'
                       }
                     >
                       {confirmed ? 'Confirmed' : 'Unconfirmed'}
@@ -95,14 +93,14 @@ export function ReportsMapLayer({
                   </div>
 
                   {report.visibility_class ? (
-                    <div className="text-xs font-medium text-slate-700">
+                    <div className="text-xs font-medium text-burnt/85">
                       Visibility: {report.visibility_class.replace('_', ' ')}
                     </div>
                   ) : null}
 
-                  {report.note ? <p className="text-xs text-slate-700">{report.note}</p> : null}
+                  {report.note ? <p className="text-xs text-burnt">{report.note}</p> : null}
 
-                  <div className="flex items-center justify-between text-xs text-slate-600">
+                  <div className="flex items-center justify-between text-xs text-burnt/85">
                     <span>
                       {report.confirmations}{' '}
                       {report.confirmations === 1 ? 'confirmation' : 'confirmations'}
@@ -118,12 +116,12 @@ export function ReportsMapLayer({
                         setConfirmingId(report.id);
                         void onConfirmReport(report.id).finally(() => setConfirmingId(null));
                       }}
-                      className="w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 disabled:opacity-60"
+                      className="w-full rounded-lg bg-burnt px-3 py-2 text-xs font-extrabold text-sage hover:bg-burnt/85 disabled:bg-concrete/60 disabled:text-burnt/50"
                     >
                       {confirmingId === report.id ? 'Confirming…' : 'Confirm — I see it too'}
                     </button>
                   ) : report.device_id !== currentDeviceId && confirmCheck.reason ? (
-                    <p className="text-[11px] text-slate-500">{confirmCheck.reason}</p>
+                    <p className="text-[11px] text-burnt/85">{confirmCheck.reason}</p>
                   ) : null}
                 </div>
               </Popup>

@@ -13,7 +13,7 @@ interface AdminMapProps {
 const STATUS_COLORS: Record<ReportStatus, string> = {
   confirmed: '#16A34A',
   unconfirmed: '#EAB308',
-  dismissed: '#64748B',
+  dismissed: '#A7A7A7',
 };
 
 function HeatmapOverlay({ reports, enabled }: { reports: Report[]; enabled: boolean }) {
@@ -34,6 +34,11 @@ function HeatmapOverlay({ reports, enabled }: { reports: Report[]; enabled: bool
       radius: 28,
       blur: 20,
       maxZoom: 14,
+      gradient: {
+        0.2: '#A7A7A7',
+        0.6: '#9CAF88',
+        1.0: '#CC5500',
+      },
     });
     heat.addTo(map);
 
@@ -52,21 +57,24 @@ export function AdminMap({ reports }: AdminMapProps) {
   return (
     <section
       aria-label="Reports map and density heatmap"
-      className="rounded-2xl border border-slate-800 bg-slate-900 p-4"
+      className="rounded-2xl border border-burnt/60 bg-concrete p-4"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <h2 className="text-sm font-extrabold uppercase tracking-wider text-white">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-burnt">
             Corridor Reports Map
           </h2>
-          <span className="inline-flex items-center gap-1 text-emerald-300">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /> Confirmed
+          <span className="inline-flex items-center gap-1 text-burnt">
+            <span className="h-2.5 w-2.5 rounded-full border border-concrete bg-[#16A34A]" />{' '}
+            Confirmed
           </span>
-          <span className="inline-flex items-center gap-1 text-yellow-300">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#EAB308]" /> Unconfirmed
+          <span className="inline-flex items-center gap-1 text-burnt">
+            <span className="h-2.5 w-2.5 rounded-full border border-concrete bg-[#EAB308]" />{' '}
+            Unconfirmed
           </span>
-          <span className="inline-flex items-center gap-1 text-slate-400">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#64748B]" /> Dismissed
+          <span className="inline-flex items-center gap-1 text-burnt/85">
+            <span className="h-2.5 w-2.5 rounded-full border border-concrete bg-[#A7A7A7]" />{' '}
+            Dismissed
           </span>
         </div>
 
@@ -74,7 +82,7 @@ export function AdminMap({ reports }: AdminMapProps) {
           type="button"
           onClick={() => setShowHeatmap((v) => !v)}
           data-testid="toggle-heatmap-btn"
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1 text-xs font-bold text-amber-300 hover:bg-slate-800"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-1 text-xs font-bold text-burnt hover:bg-sage/80"
         >
           <Flame className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Heatmap: {showHeatmap ? 'On' : 'Off'}</span>
@@ -83,7 +91,7 @@ export function AdminMap({ reports }: AdminMapProps) {
 
       <div
         data-testid="admin-map"
-        className="h-80 w-full overflow-hidden rounded-xl border border-slate-800 sm:h-96"
+        className="h-80 w-full overflow-hidden rounded-xl border border-burnt/60 sm:h-96"
       >
         <MapContainer center={center} zoom={8} className="h-full w-full" scrollWheelZoom={false}>
           <TileLayer
@@ -101,14 +109,14 @@ export function AdminMap({ reports }: AdminMapProps) {
                 center={[report.lat, report.lon]}
                 radius={8}
                 pathOptions={{
-                  color: '#FFFFFF',
+                  color: '#CC5500',
                   weight: 2,
                   fillColor: STATUS_COLORS[status],
                   fillOpacity: 0.9,
                 }}
               >
                 <Tooltip direction="top" offset={[0, -8]}>
-                  <span className="text-xs font-bold text-slate-950">
+                  <span className="text-xs font-bold text-burnt">
                     {report.type.replace('_', ' ')} · {status} ({report.confirmations})
                   </span>
                 </Tooltip>

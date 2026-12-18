@@ -18,7 +18,7 @@ function markerColor(item: EnrichedPoi, tab: NearbyTab): string {
   if (tab === 'stops') {
     return item.poi.verified ? '#16A34A' : '#EAB308';
   }
-  return '#38BDF8';
+  return '#CC5500';
 }
 
 export function NearbyMap({ items, activeTab, userPosition, routeGeometry }: NearbyMapProps) {
@@ -31,7 +31,7 @@ export function NearbyMap({ items, activeTab, userPosition, routeGeometry }: Nea
   return (
     <div
       data-testid="nearby-map"
-      className="h-80 w-full overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 sm:h-96"
+      className="h-80 w-full overflow-hidden rounded-2xl border border-burnt/60 bg-concrete sm:h-96"
     >
       <MapContainer center={center} zoom={9} className="h-full w-full" scrollWheelZoom={false}>
         <TileLayer
@@ -42,7 +42,7 @@ export function NearbyMap({ items, activeTab, userPosition, routeGeometry }: Nea
         {routeGeometry && routeGeometry.length >= 2 ? (
           <Polyline
             positions={routeGeometry}
-            pathOptions={{ color: '#38BDF8', weight: 4, opacity: 0.7 }}
+            pathOptions={{ color: '#CC5500', weight: 4, opacity: 0.7 }}
           />
         ) : null}
 
@@ -50,10 +50,10 @@ export function NearbyMap({ items, activeTab, userPosition, routeGeometry }: Nea
           <CircleMarker
             center={[userPosition.lat, userPosition.lon]}
             radius={8}
-            pathOptions={{ color: '#FFFFFF', weight: 2, fillColor: '#38BDF8', fillOpacity: 1 }}
+            pathOptions={{ color: '#9CAF88', weight: 2, fillColor: '#CC5500', fillOpacity: 1 }}
           >
             <Tooltip direction="top" offset={[0, -8]}>
-              <span className="text-xs font-bold text-slate-950">Your location</span>
+              <span className="text-xs font-bold text-burnt">Your location</span>
             </Tooltip>
           </CircleMarker>
         ) : null}
@@ -64,22 +64,22 @@ export function NearbyMap({ items, activeTab, userPosition, routeGeometry }: Nea
             center={[item.poi.lat, item.poi.lon]}
             radius={9}
             pathOptions={{
-              color: '#FFFFFF',
+              color: '#9CAF88',
               weight: 2,
               fillColor: markerColor(item, activeTab),
               fillOpacity: 0.92,
             }}
           >
             <Tooltip direction="top" offset={[0, -8]}>
-              <span className="text-xs font-bold text-slate-950">
+              <span className="text-xs font-bold text-burnt">
                 {item.poi.name} · {formatPoiDistance(item.distanceKm)}
               </span>
             </Tooltip>
 
             <Popup>
-              <div className="min-w-[190px] space-y-2 text-slate-900">
+              <div className="min-w-[190px] space-y-2 text-burnt">
                 <div className="text-sm font-extrabold">{item.poi.name}</div>
-                <div className="text-xs font-semibold text-slate-700">
+                <div className="text-xs font-semibold text-burnt/85">
                   {item.categoryLabel} · {formatPoiDistance(item.distanceKm)}
                   {item.side && item.side !== 'ON_ROUTE' ? ` · ${item.side}` : ''}
                 </div>
@@ -93,14 +93,14 @@ export function NearbyMap({ items, activeTab, userPosition, routeGeometry }: Nea
                     href={item.navigateUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white"
+                    className="rounded-lg bg-burnt px-2.5 py-1.5 text-xs font-bold text-sage hover:bg-burnt/85"
                   >
                     Navigate
                   </a>
                   {item.telUrl ? (
                     <a
                       href={item.telUrl}
-                      className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white"
+                      className="rounded-lg border border-burnt bg-sage px-2.5 py-1.5 text-xs font-bold text-burnt hover:bg-sage/80"
                     >
                       Call
                     </a>

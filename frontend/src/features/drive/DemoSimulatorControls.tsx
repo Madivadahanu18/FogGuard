@@ -30,16 +30,17 @@ export function DemoSimulatorControls({
     <section
       aria-label="Demo route simulator"
       data-testid="demo-simulator-controls"
-      className="rounded-2xl border border-yellow-500/50 bg-slate-900 p-4"
+      className="rounded-2xl border border-yellow-500/60 bg-concrete p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-extrabold uppercase tracking-wider text-yellow-300">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-burnt">
             NH65 Demo Simulator (Vijayawada → Hyderabad)
           </h2>
-          <p className="text-xs text-slate-300">
-            Position: <strong>{simKm.toFixed(1)} km</strong> / {totalKm.toFixed(0)} km · Speed
-            multiplier: <strong>{multiplier}x</strong>
+          <p className="text-xs text-burnt/85">
+            Position: <strong className="text-burnt">{simKm.toFixed(1)} km</strong> /{' '}
+            {totalKm.toFixed(0)} km · Speed multiplier:{' '}
+            <strong className="text-burnt">{multiplier}x</strong>
           </p>
         </div>
 
@@ -48,7 +49,7 @@ export function DemoSimulatorControls({
             type="button"
             onClick={onTogglePlay}
             data-testid="demo-play-btn"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-yellow-400 px-4 py-2 text-sm font-extrabold text-slate-950 hover:bg-yellow-300"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black hover:bg-yellow-300"
           >
             {isPlaying ? (
               <>
@@ -72,8 +73,8 @@ export function DemoSimulatorControls({
               className={clsx(
                 'min-h-[48px] rounded-xl border px-3.5 py-2 text-sm font-bold',
                 multiplier === m
-                  ? 'border-yellow-400 bg-yellow-400/20 text-yellow-200'
-                  : 'border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800',
+                  ? 'border-yellow-500 bg-yellow-400 text-black'
+                  : 'border-burnt bg-sage text-burnt hover:bg-sage/80',
               )}
             >
               {m}x
@@ -83,7 +84,7 @@ export function DemoSimulatorControls({
           <button
             type="button"
             onClick={() => onJumpKm(30)}
-            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-2 text-xs font-semibold text-burnt hover:bg-sage/80"
           >
             <FastForward className="h-4 w-4" aria-hidden="true" />
             <span>km 30</span>
@@ -93,7 +94,7 @@ export function DemoSimulatorControls({
             type="button"
             onClick={onReset}
             aria-label="Reset demo simulation"
-            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-2 text-xs font-semibold text-burnt hover:bg-sage/80"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>

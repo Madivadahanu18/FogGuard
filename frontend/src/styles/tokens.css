@@ -1,0 +1,75 @@
+:root {
+  --fg-sage: #9caf88;
+  --fg-concrete: #a7a7a7;
+  --fg-burnt: #cc5500;
+}
+
+html,
+body {
+  background-color: var(--fg-sage);
+  color: var(--fg-burnt);
+}
+
+input,
+select,
+textarea {
+  background-color: var(--fg-concrete);
+  color: var(--fg-burnt);
+  border-color: var(--fg-burnt);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(204, 85, 0, 0.7);
+}
+
+::selection {
+  background-color: var(--fg-concrete);
+  color: var(--fg-burnt);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--fg-sage);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--fg-concrete);
+  border-radius: 9999px;
+}
+
+/* Leaflet controls & popups themed to Sage Green / Concrete Grey / Burnt Amber */
+.leaflet-container {
+  background-color: var(--fg-sage);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: var(--fg-concrete);
+  color: var(--fg-burnt);
+  border: 1px solid var(--fg-burnt);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--fg-burnt);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background-color: var(--fg-concrete);
+  color: var(--fg-burnt);
+  border-color: var(--fg-burnt);
+}
+
+.leaflet-control-attribution {
+  background-color: rgba(167, 167, 167, 0.9) !important;
+  color: var(--fg-burnt) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--fg-burnt) !important;
+}

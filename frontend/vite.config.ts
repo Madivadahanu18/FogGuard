@@ -17,8 +17,8 @@ export default defineConfig({
         name: 'FogGuard',
         short_name: 'FogGuard',
         description: 'Winter fog driving & emergency assistant',
-        theme_color: '#090d16',
-        background_color: '#090d16',
+        theme_color: '#9CAF88',
+        background_color: '#9CAF88',
         display: 'standalone',
         start_url: '/',
         icons: [

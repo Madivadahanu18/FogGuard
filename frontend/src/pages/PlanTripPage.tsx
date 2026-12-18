@@ -211,8 +211,8 @@ export function PlanTripPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">Plan Trip</h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <h1 className="text-2xl font-extrabold tracking-tight text-burnt">Plan Trip</h1>
+          <p className="mt-1 text-sm text-burnt/85">
             Inspect 2 km visibility segments, advisory speeds, and save an offline Route Pack before
             entering fog corridors.
           </p>
@@ -226,10 +226,10 @@ export function PlanTripPage() {
           e.preventDefault();
           void loadRoute(fromText, toText);
         }}
-        className="grid gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:grid-cols-12"
+        className="grid gap-3 rounded-2xl border border-burnt/60 bg-concrete p-4 sm:grid-cols-12"
       >
         <div className="sm:col-span-4">
-          <label htmlFor="plan-from" className="block text-xs font-bold text-slate-300">
+          <label htmlFor="plan-from" className="block text-xs font-bold text-burnt">
             Origin
           </label>
           <input
@@ -238,12 +238,12 @@ export function PlanTripPage() {
             value={fromText}
             onChange={(e) => setFromText(e.target.value)}
             required
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="mt-1 min-h-[44px] w-full rounded-xl border border-burnt bg-concrete px-3 py-2 text-sm text-burnt placeholder:text-burnt/70"
           />
         </div>
 
         <div className="sm:col-span-4">
-          <label htmlFor="plan-to" className="block text-xs font-bold text-slate-300">
+          <label htmlFor="plan-to" className="block text-xs font-bold text-burnt">
             Destination
           </label>
           <input
@@ -252,7 +252,7 @@ export function PlanTripPage() {
             value={toText}
             onChange={(e) => setToText(e.target.value)}
             required
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="mt-1 min-h-[44px] w-full rounded-xl border border-burnt bg-concrete px-3 py-2 text-sm text-burnt placeholder:text-burnt/70"
           />
         </div>
 
@@ -261,7 +261,7 @@ export function PlanTripPage() {
             type="submit"
             disabled={loadingRoute}
             data-testid="plan-route-btn"
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-50"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-burnt px-4 py-2 text-sm font-extrabold text-sage hover:bg-burnt/85 disabled:bg-concrete/60 disabled:text-burnt/50"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             <span>{loadingRoute ? 'Loading…' : 'Check route'}</span>
@@ -269,7 +269,7 @@ export function PlanTripPage() {
 
           <Link
             to="/drive"
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-sky-400 bg-sky-700 px-4 py-2 text-sm font-extrabold text-white hover:bg-sky-600"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-burnt bg-sage px-4 py-2 text-sm font-extrabold text-burnt hover:bg-sage/80"
           >
             <Navigation className="h-4 w-4" aria-hidden="true" />
             <span>Drive</span>
@@ -284,18 +284,18 @@ export function PlanTripPage() {
       {/* Save for offline bar */}
       <section
         aria-label="Offline route pack"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-burnt/60 bg-concrete p-4"
       >
         <div>
-          <h2 className="text-sm font-extrabold text-white">Offline Route Pack</h2>
+          <h2 className="text-sm font-extrabold text-burnt">Offline Route Pack</h2>
           {savedPack ? (
-            <p data-testid="saved-pack-meta" className="text-xs text-emerald-300">
+            <p data-testid="saved-pack-meta" className="text-xs text-burnt/85">
               Saved {formatSavedTime(savedPack.saved_at)} ·{' '}
               <strong>{formatPackBytes(savedPack.sizeBytes)}</strong> ({savedPack.segments.length}{' '}
               segments · {savedPack.pois.length} POIs within 5 km)
             </p>
           ) : (
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-burnt">
               Saves geometry, segment visibility, 5 km corridor POIs, emergency numbers, and reports
               to IndexedDB.
             </p>
@@ -307,7 +307,7 @@ export function PlanTripPage() {
           onClick={() => void handleSaveForOffline()}
           disabled={savingPack || !currentRoute}
           data-testid="save-offline-btn"
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-emerald-400 bg-emerald-700 px-4 py-2 text-sm font-extrabold text-white hover:bg-emerald-600 disabled:opacity-50"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-burnt bg-burnt px-4 py-2 text-sm font-extrabold text-sage hover:bg-burnt/85 disabled:border-concrete disabled:bg-concrete/60 disabled:text-burnt/50"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           <span>{savingPack ? 'Saving…' : 'Save for offline'}</span>
@@ -320,7 +320,7 @@ export function PlanTripPage() {
       ) : (
         <div
           data-testid="plan-trip-map"
-          className="h-80 w-full overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 sm:h-96"
+          className="h-80 w-full overflow-hidden rounded-2xl border border-burnt/60 bg-concrete sm:h-96"
         >
           <MapContainer center={center} zoom={8} className="h-full w-full" scrollWheelZoom={false}>
             <TileLayer
@@ -350,7 +350,7 @@ export function PlanTripPage() {
                   }}
                 >
                   <Tooltip sticky>
-                    <span className="text-xs font-bold text-slate-950">
+                    <span className="text-xs font-bold text-burnt">
                       {token.label}
                       {seg.visibility_m !== null ? ` (~${seg.visibility_m} m)` : ''}
                       {seg.advisory_speed_kmh ? ` · Advisory ${seg.advisory_speed_kmh} km/h` : ''}

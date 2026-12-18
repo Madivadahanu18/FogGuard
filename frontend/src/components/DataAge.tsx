@@ -23,8 +23,8 @@ export function DataAge({ fetchedAt, confidence, stale = false, nowMs, className
 
   return (
     <div className={clsx('inline-flex flex-wrap items-center gap-2 text-xs', className)}>
-      <span className="inline-flex items-center gap-1.5 text-slate-300">
-        <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-concrete px-2.5 py-0.5 font-medium text-burnt">
+        <Clock className="h-3.5 w-3.5 shrink-0 text-burnt" aria-hidden="true" />
         <span>
           {ageText}
           {confidenceText ? ` · ${confidenceText}` : ''}
@@ -32,7 +32,7 @@ export function DataAge({ fetchedAt, confidence, stale = false, nowMs, className
       </span>
 
       {stale ? (
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/70 bg-amber-950/80 px-2 py-0.5 font-semibold text-amber-200">
+        <span className="inline-flex items-center gap-1 rounded-full border border-concrete bg-concrete px-2 py-0.5 font-semibold text-burnt">
           <WifiOff className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>Cached — offline</span>
         </span>

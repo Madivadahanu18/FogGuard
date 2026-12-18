@@ -54,15 +54,15 @@ export function SharePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4" data-testid="share-page">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-burnt/60 bg-concrete p-5">
         <div>
-          <span className="rounded-md border border-sky-500/50 bg-sky-950/70 px-2.5 py-0.5 font-mono text-xs text-sky-200">
+          <span className="rounded-md border border-concrete bg-sage px-2.5 py-0.5 font-mono text-xs text-burnt">
             Live Location Share · {id}
           </span>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-burnt">
             Shared Driver Location
           </h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-sm text-amber-300">
+          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-sm text-burnt/85">
             <span
               className="inline-flex items-center gap-1.5 font-bold"
               data-testid="share-sec-ago"
@@ -77,7 +77,7 @@ export function SharePage() {
         <button
           type="button"
           onClick={() => void fetchShare()}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-xs font-bold text-slate-100 hover:bg-slate-800"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-burnt bg-sage px-4 py-2 text-xs font-bold text-burnt hover:bg-sage/80"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           <span>Refresh (auto 15 s)</span>
@@ -85,7 +85,7 @@ export function SharePage() {
       </header>
 
       {error ? (
-        <div className="rounded-2xl border border-red-500 bg-red-950/60 p-4 text-sm text-red-100">
+        <div className="rounded-2xl border border-red-700 bg-concrete p-4 text-sm text-burnt">
           {error}
         </div>
       ) : null}
@@ -94,7 +94,7 @@ export function SharePage() {
         <>
           <div
             data-testid="share-map"
-            className="h-80 w-full overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 sm:h-[420px]"
+            className="h-80 w-full overflow-hidden rounded-2xl border border-burnt/60 bg-concrete sm:h-[420px]"
           >
             <MapContainer
               center={[location.lat, location.lon]}
@@ -118,7 +118,7 @@ export function SharePage() {
                 }}
               >
                 <Tooltip permanent direction="top" offset={[0, -10]}>
-                  <span className="text-xs font-bold text-slate-950">
+                  <span className="text-xs font-bold text-burnt">
                     Last location · {formatUpdatedSecAgo(location.updated_at, nowMs)}
                   </span>
                 </Tooltip>
@@ -126,16 +126,16 @@ export function SharePage() {
             </MapContainer>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 text-sm text-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-burnt/60 bg-concrete p-4 text-sm text-burnt">
             <span className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm">
-              <MapPin className="h-4 w-4 text-red-400" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-red-600" aria-hidden="true" />
               {location.lat.toFixed(5)}, {location.lon.toFixed(5)}
             </span>
             <a
               href={buildNavigateUrl(location.lat, location.lon)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-sky-600"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-burnt px-4 py-2 text-xs font-extrabold text-sage hover:bg-burnt/85"
             >
               <Navigation className="h-4 w-4" aria-hidden="true" />
               <span>Open in Google Maps</span>
@@ -143,7 +143,7 @@ export function SharePage() {
           </div>
         </>
       ) : !error ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center text-sm text-slate-300">
+        <div className="rounded-2xl border border-concrete bg-concrete p-8 text-center text-sm text-burnt/85">
           Loading shared coordinates…
         </div>
       ) : null}

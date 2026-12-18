@@ -308,7 +308,7 @@ export function SosPage() {
             type="button"
             onClick={() => setPhase('standby')}
             data-testid="sos-cancel-btn"
-            className="inline-flex min-h-[72px] w-full items-center justify-center gap-3 rounded-2xl border-4 border-white bg-slate-950 px-6 py-4 text-2xl font-black uppercase tracking-wider text-white shadow-2xl hover:bg-slate-800"
+            className="inline-flex min-h-[72px] w-full items-center justify-center gap-3 rounded-2xl border-4 border-white bg-sage px-6 py-4 text-2xl font-black uppercase tracking-wider text-burnt shadow-2xl hover:bg-sage/85"
           >
             <XCircle className="h-7 w-7" aria-hidden="true" />
             <span>CANCEL</span>
@@ -372,11 +372,11 @@ export function SosPage() {
         </a>
 
         {/* Offline SMS link */}
-        <div className="rounded-2xl border border-red-700 bg-slate-950/75 p-4">
+        <div className="rounded-2xl border border-red-700 bg-concrete p-4">
           <a
             href={smsHref}
             data-testid="sos-sms-link"
-            className="inline-flex min-h-[64px] w-full items-center justify-center gap-3 rounded-xl border-2 border-amber-300 bg-amber-400 px-5 py-3 text-lg font-black text-slate-950 hover:bg-amber-300"
+            className="inline-flex min-h-[64px] w-full items-center justify-center gap-3 rounded-xl border-2 border-amber-300 bg-amber-400 px-5 py-3 text-lg font-black text-black hover:bg-amber-300"
           >
             <MessageSquare className="h-6 w-6 shrink-0" aria-hidden="true" />
             <span>
@@ -384,40 +384,40 @@ export function SosPage() {
               {contacts.length > 0 ? ` (${contacts.length})` : ''}
             </span>
           </a>
-          <p className="mt-2 text-xs text-slate-300">
+          <p className="mt-2 text-xs text-burnt/85">
             Works without mobile data via your phone&apos;s SMS app:
           </p>
-          <p className="mt-1 break-all rounded-lg bg-slate-900 p-2 font-mono text-xs text-amber-200">
+          <p className="mt-1 break-all rounded-lg bg-sage p-2 font-mono text-xs text-burnt">
             {smsPreview}
           </p>
         </div>
 
         {/* Share live location */}
-        <div className="rounded-2xl border border-red-700 bg-slate-950/75 p-4">
+        <div className="rounded-2xl border border-red-700 bg-concrete p-4">
           <button
             type="button"
             disabled={sharingBusy || !effectivePosition}
             onClick={() => void handleShareLocation()}
             data-testid="sos-share-btn"
-            className="inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl border border-sky-400 bg-sky-700 px-5 py-3 text-base font-black text-white hover:bg-sky-600 disabled:opacity-50"
+            className="inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl border border-burnt bg-burnt px-5 py-3 text-base font-black text-sage hover:bg-burnt/85 disabled:bg-concrete/60 disabled:text-burnt/50"
           >
             <Share2 className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>{sharingBusy ? 'Creating share link…' : 'Share live location'}</span>
           </button>
 
           {shareState ? (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-500/50 bg-slate-900 p-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-concrete bg-sage p-3">
               <a
                 href={shareState.fullUrl}
                 data-testid="sos-share-url"
-                className="min-w-0 flex-1 truncate font-mono text-xs text-sky-300 underline"
+                className="min-w-0 flex-1 truncate font-mono text-xs text-burnt underline"
               >
                 {shareState.fullUrl}
               </a>
               <button
                 type="button"
                 onClick={() => void handleCopyShareLink()}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-700"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-burnt px-3 py-1.5 text-xs font-bold text-sage hover:bg-burnt/85"
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Copy</span>
@@ -428,15 +428,15 @@ export function SosPage() {
 
         {/* Nearest Trauma Care + Nearest Police */}
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-red-700 bg-slate-950/80 p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-300">
+          <div className="rounded-2xl border border-red-700 bg-concrete p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-700">
               <Hospital className="h-4 w-4" aria-hidden="true" />
               <span>Nearest Trauma Care</span>
             </div>
             {nearestTrauma ? (
               <div className="mt-2 space-y-2">
-                <div className="text-base font-extrabold text-white">{nearestTrauma.poi.name}</div>
-                <div className="text-xs text-slate-300">
+                <div className="text-base font-extrabold text-burnt">{nearestTrauma.poi.name}</div>
+                <div className="text-xs text-burnt/85">
                   {nearestTrauma.categoryLabel} · {formatPoiDistance(nearestTrauma.distanceKm)}
                 </div>
                 <div className="flex gap-2">
@@ -444,7 +444,7 @@ export function SosPage() {
                     href={nearestTrauma.navigateUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-sky-600/30 px-3 py-2 text-xs font-bold text-sky-100"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-burnt px-3 py-2 text-xs font-bold text-sage hover:bg-burnt/85"
                   >
                     <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                     Navigate
@@ -452,7 +452,7 @@ export function SosPage() {
                   {nearestTrauma.telUrl ? (
                     <a
                       href={nearestTrauma.telUrl}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-emerald-600/30 px-3 py-2 text-xs font-bold text-emerald-100"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-red-700 px-3 py-2 text-xs font-bold text-white hover:bg-red-600"
                     >
                       <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                       Call
@@ -461,19 +461,19 @@ export function SosPage() {
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-xs text-slate-300">No trauma hospital cached nearby.</p>
+              <p className="mt-2 text-xs text-burnt/85">No trauma hospital cached nearby.</p>
             )}
           </div>
 
-          <div className="rounded-2xl border border-red-700 bg-slate-950/80 p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300">
+          <div className="rounded-2xl border border-red-700 bg-concrete p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-burnt">
               <Shield className="h-4 w-4" aria-hidden="true" />
               <span>Nearest Police</span>
             </div>
             {nearestPolice ? (
               <div className="mt-2 space-y-2">
-                <div className="text-base font-extrabold text-white">{nearestPolice.poi.name}</div>
-                <div className="text-xs text-slate-300">
+                <div className="text-base font-extrabold text-burnt">{nearestPolice.poi.name}</div>
+                <div className="text-xs text-burnt/85">
                   {formatPoiDistance(nearestPolice.distanceKm)}
                 </div>
                 <div className="flex gap-2">
@@ -481,7 +481,7 @@ export function SosPage() {
                     href={nearestPolice.navigateUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-sky-600/30 px-3 py-2 text-xs font-bold text-sky-100"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-burnt px-3 py-2 text-xs font-bold text-sage hover:bg-burnt/85"
                   >
                     <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                     Navigate
@@ -489,7 +489,7 @@ export function SosPage() {
                   {nearestPolice.telUrl ? (
                     <a
                       href={nearestPolice.telUrl}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-emerald-600/30 px-3 py-2 text-xs font-bold text-emerald-100"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-red-700 px-3 py-2 text-xs font-bold text-white hover:bg-red-600"
                     >
                       <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                       Call
@@ -498,7 +498,7 @@ export function SosPage() {
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-xs text-slate-300">
+              <p className="mt-2 text-xs text-burnt/85">
                 Dial {emergencyNumbers?.police ?? '100'} for police assistance.
               </p>
             )}
@@ -510,12 +510,12 @@ export function SosPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5" data-testid="sos-standby-screen">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-500/60 bg-slate-900 p-5">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-burnt/60 bg-concrete p-5">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="text-2xl font-extrabold tracking-tight text-burnt">
             SOS Standby &amp; Emergency Setup
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-burnt/85">
             Configure local emergency contacts and crash detection, or trigger SOS immediately.
           </p>
         </div>
@@ -535,15 +535,15 @@ export function SosPage() {
 
       <section
         aria-label="Crash detection"
-        className="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+        className="rounded-2xl border border-burnt/60 bg-concrete p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-amber-300" aria-hidden="true" />
-              <h2 className="text-base font-extrabold text-white">Crash Detection</h2>
+              <Activity className="h-5 w-5 text-burnt" aria-hidden="true" />
+              <h2 className="text-base font-extrabold text-burnt">Crash Detection</h2>
             </div>
-            <p className="mt-1 text-xs text-slate-300">
+            <p className="mt-1 text-xs text-burnt/85">
               Monitors DeviceMotion for impacts &gt; 35 m/s² followed by speed &lt; 5 km/h within 10
               s, then starts a 30-second &ldquo;Are you OK?&rdquo; prompt.
             </p>
@@ -555,12 +555,12 @@ export function SosPage() {
                 type="button"
                 onClick={() => void handleRequestMotion()}
                 data-testid="motion-permission-btn"
-                className="min-h-[44px] rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700"
+                className="min-h-[44px] rounded-xl border border-burnt bg-sage px-4 py-2 text-xs font-bold text-burnt hover:bg-sage/80"
               >
                 Enable Motion Sensor ({motionPermission})
               </button>
             ) : (
-              <span className="inline-flex min-h-[36px] items-center rounded-full border border-emerald-500/60 bg-emerald-950/70 px-3 py-1 text-xs font-bold text-emerald-200">
+              <span className="inline-flex min-h-[36px] items-center rounded-full border border-burnt bg-burnt px-3 py-1 text-xs font-bold text-sage">
                 Motion sensor active
               </span>
             )}
@@ -570,7 +570,7 @@ export function SosPage() {
                 type="button"
                 onClick={() => setCrashPromptOpen(true)}
                 data-testid="simulate-crash-btn"
-                className="min-h-[44px] rounded-xl border border-yellow-400 bg-yellow-400 px-4 py-2 text-xs font-black uppercase text-slate-950 hover:bg-yellow-300"
+                className="min-h-[44px] rounded-xl border border-yellow-400 bg-yellow-400 px-4 py-2 text-xs font-black uppercase text-black hover:bg-yellow-300"
               >
                 Simulate crash
               </button>
@@ -578,7 +578,7 @@ export function SosPage() {
           </div>
         </div>
 
-        <p className="mt-3 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs font-semibold text-amber-200">
+        <p className="mt-3 rounded-xl border border-concrete bg-sage px-3 py-2 text-xs font-semibold text-burnt">
           Works only while FogGuard is open on screen.
         </p>
       </section>

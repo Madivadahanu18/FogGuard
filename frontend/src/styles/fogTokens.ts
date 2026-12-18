@@ -45,7 +45,7 @@ export const FOG_LEVEL_TOKENS: Record<FogLevel, FogLevelToken> = {
     dashArray: '8 4',
     patternLabel: 'Long dash (8 4)',
     visibilityRange: '200–499 m',
-    badgeClassName: 'border-orange-200 bg-[#F97316] text-slate-950',
+    badgeClassName: 'border-orange-200 bg-[#F97316] text-black',
   },
   mist: {
     level: 'mist',
@@ -54,7 +54,7 @@ export const FOG_LEVEL_TOKENS: Record<FogLevel, FogLevelToken> = {
     dashArray: '2 6',
     patternLabel: 'Dotted (2 6)',
     visibilityRange: '500–999 m',
-    badgeClassName: 'border-yellow-200 bg-[#EAB308] text-slate-950',
+    badgeClassName: 'border-yellow-200 bg-[#EAB308] text-black',
   },
   none_reported: {
     level: 'none_reported',
@@ -63,7 +63,7 @@ export const FOG_LEVEL_TOKENS: Record<FogLevel, FogLevelToken> = {
     dashArray: undefined,
     patternLabel: 'Solid line',
     visibilityRange: '≥ 1000 m',
-    badgeClassName: 'border-emerald-200 bg-[#16A34A] text-slate-950',
+    badgeClassName: 'border-emerald-200 bg-[#16A34A] text-black',
   },
   no_data: {
     level: 'no_data',
@@ -72,7 +72,7 @@ export const FOG_LEVEL_TOKENS: Record<FogLevel, FogLevelToken> = {
     dashArray: '1 8',
     patternLabel: 'Sparse dots (1 8)',
     visibilityRange: 'Unknown',
-    badgeClassName: 'border-slate-300 bg-[#9CA3AF] text-slate-950',
+    badgeClassName: 'border-concrete bg-[#9CA3AF] text-black',
   },
 };
 

@@ -57,7 +57,7 @@ export function ReportsMap({
   return (
     <div
       data-testid="reports-map"
-      className="h-80 w-full overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 sm:h-96"
+      className="h-80 w-full overflow-hidden rounded-2xl border border-burnt/60 bg-concrete sm:h-96"
     >
       <MapContainer center={center} zoom={10} className="h-full w-full" scrollWheelZoom={false}>
         <TileLayer
@@ -76,7 +76,7 @@ export function ReportsMap({
         {routeGeometry && routeGeometry.length >= 2 ? (
           <Polyline
             positions={routeGeometry}
-            pathOptions={{ color: '#38BDF8', weight: 4, opacity: 0.75 }}
+            pathOptions={{ color: '#CC5500', weight: 4, opacity: 0.75 }}
           />
         ) : null}
 
@@ -85,14 +85,14 @@ export function ReportsMap({
             center={[userPosition.lat, userPosition.lon]}
             radius={8}
             pathOptions={{
-              color: '#FFFFFF',
+              color: '#9CAF88',
               weight: 2,
-              fillColor: '#38BDF8',
+              fillColor: '#CC5500',
               fillOpacity: 1,
             }}
           >
             <Tooltip direction="top" offset={[0, -8]}>
-              <span className="text-xs font-bold text-slate-950">Your location</span>
+              <span className="text-xs font-bold text-burnt">Your location</span>
             </Tooltip>
           </CircleMarker>
         ) : null}

@@ -35,6 +35,8 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
   const isModerate = primaryHazard?.fogLevel === 'moderate';
   const isMist = primaryHazard?.fogLevel === 'mist';
 
+  const hasSafetyAlert = isStoppedTraffic || isVeryDense || isDense || isModerate || isMist;
+
   const containerStyle = isStoppedTraffic
     ? 'border-red-200 bg-red-700 text-white'
     : isVeryDense
@@ -45,7 +47,7 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
           ? 'border-orange-300 bg-orange-950/90 text-orange-50'
           : isMist
             ? 'border-yellow-300 bg-yellow-950/90 text-yellow-50'
-            : 'border-emerald-500/70 bg-slate-900 text-slate-50';
+            : 'border-concrete bg-concrete text-burnt';
 
   let headline = 'No fog reported';
   if (isStoppedTraffic && primaryHazard) {
@@ -72,24 +74,39 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
     >
       <h1 className="text-2xl font-black leading-tight tracking-tight sm:text-3xl">{headline}</h1>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-white/95 sm:text-base">
+      <div
+        className={clsx(
+          'mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium sm:text-base',
+          hasSafetyAlert ? 'text-white/95' : 'text-burnt',
+        )}
+      >
         <span>{visibilityText}</span>
         <span aria-hidden="true">·</span>
         <DataAge
           fetchedAt={primaryHazard?.updatedAt ?? dataUpdatedAt}
           confidence={primaryHazard?.confidence ?? dataConfidence}
           stale={stale}
-          className="text-sm text-white/95"
+          className={clsx('text-sm', hasSafetyAlert ? 'text-white/95' : 'text-burnt')}
         />
       </div>
 
-      <p className="mt-2 text-base font-bold text-amber-200 sm:text-lg">
+      <p
+        className={clsx(
+          'mt-2 text-base font-bold sm:text-lg',
+          hasSafetyAlert ? 'text-white' : 'text-burnt',
+        )}
+      >
         {effectiveAdvisorySpeedKmh !== null
           ? `Advisory ${effectiveAdvisorySpeedKmh} km/h · keep a 4-second gap`
           : 'Advisory: follow posted highway speed limit'}
       </p>
 
-      <div className="mt-3 flex flex-col gap-1.5 border-t border-white/20 pt-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+      <div
+        className={clsx(
+          'mt-3 flex flex-col gap-1.5 border-t pt-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5',
+          hasSafetyAlert ? 'border-white/20' : 'border-burnt/20',
+        )}
+      >
         {nearestOffRoadStop ? (
           <div className="flex flex-wrap items-center gap-2 font-semibold">
             <span>
@@ -105,7 +122,9 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
             ) : null}
           </div>
         ) : (
-          <div className="text-white/80">🅿️ Off-road stop: scanning corridor ahead</div>
+          <div className={hasSafetyAlert ? 'text-white/80' : 'text-burnt/85'}>
+            🅿️ Off-road stop: scanning corridor ahead
+          </div>
         )}
 
         {nearestTraumaCare ? (

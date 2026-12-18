@@ -41,11 +41,11 @@ const ADVISORY_SPEED_TABLE = [
 export function AboutPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-      <header className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      <header className="rounded-2xl border border-burnt/60 bg-concrete p-5 sm:p-6">
+        <h1 className="text-2xl font-extrabold tracking-tight text-burnt sm:text-3xl">
           About FogGuard
         </h1>
-        <p className="mt-2 text-sm text-slate-200 sm:text-base">
+        <p className="mt-2 text-sm text-burnt sm:text-base">
           Winter fog drops highway visibility below stopping distance within minutes, turning
           unexpected stopped traffic into multi-vehicle pileups and delaying emergency response.
           FogGuard does not predict accidents — it helps drivers anticipate low-visibility segments,
@@ -63,11 +63,11 @@ export function AboutPage() {
         <span>Advisory only — always follow road signs and police instructions.</span>
       </div>
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-base font-extrabold text-white">
+      <section className="rounded-2xl border border-burnt/60 bg-concrete p-5">
+        <h2 className="text-base font-extrabold text-burnt">
           How Fog Levels &amp; Advisory Speeds Are Calculated
         </h2>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-burnt">
           Routes are split into ~2 km segments combining Open-Meteo hourly visibility, nearby METAR
           observations, and confirmed driver reports. Visibility bands follow IMD/WMO definitions,
           and advisory speeds ensure stopping distance (reaction time 2.5 s + wet-road braking at
@@ -78,18 +78,18 @@ export function AboutPage() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[420px] border-collapse text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-burnt bg-burnt text-xs uppercase tracking-wider text-sage">
                 <th className="px-3 py-2">Visibility</th>
                 <th className="px-3 py-2">Category</th>
                 <th className="px-3 py-2">Advisory</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 text-slate-200">
+            <tbody className="divide-y divide-concrete text-burnt">
               {ADVISORY_SPEED_TABLE.map((row) => (
                 <tr key={row.visibility}>
                   <td className="px-3 py-2 font-mono">{row.visibility}</td>
                   <td className="px-3 py-2 font-semibold">{row.level}</td>
-                  <td className="px-3 py-2 font-bold text-amber-300">{row.advisory}</td>
+                  <td className="px-3 py-2 font-bold text-burnt">{row.advisory}</td>
                 </tr>
               ))}
             </tbody>
@@ -99,25 +99,22 @@ export function AboutPage() {
 
       <FogLegend />
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-base font-extrabold text-white">Data Sources &amp; Licences</h2>
+      <section className="rounded-2xl border border-burnt/60 bg-concrete p-5">
+        <h2 className="text-base font-extrabold text-burnt">Data Sources &amp; Licences</h2>
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {DATA_SOURCES.map((source) => (
-            <li
-              key={source.name}
-              className="rounded-xl border border-slate-800 bg-slate-950/75 p-4"
-            >
-              <div className="text-sm font-bold text-white">{source.name}</div>
-              <div className="mt-0.5 text-xs font-semibold text-amber-300">{source.license}</div>
-              <p className="mt-1.5 text-xs text-slate-300">{source.details}</p>
+            <li key={source.name} className="rounded-xl border border-burnt/40 bg-sage p-4">
+              <div className="text-sm font-bold text-burnt">{source.name}</div>
+              <div className="mt-0.5 text-xs font-semibold text-burnt">{source.license}</div>
+              <p className="mt-1.5 text-xs text-burnt/85">{source.details}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-base font-extrabold text-white">AI Tools Used</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-300">
+      <section className="rounded-2xl border border-burnt/60 bg-concrete p-5">
+        <h2 className="text-base font-extrabold text-burnt">AI Tools Used</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-burnt">
           <li>
             <strong>Antigravity (Google DeepMind)</strong> — agentic coding assistant used to build
             and verify the React TypeScript PWA, offline Workbox/IndexedDB layer, unit tests, and

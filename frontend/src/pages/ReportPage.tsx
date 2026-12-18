@@ -313,10 +313,10 @@ export function ReportPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="text-2xl font-extrabold tracking-tight text-burnt">
             Report Visibility or Hazard
           </h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-burnt/85">
             Anonymous community reports help drivers slow down before zero-visibility zones.
           </p>
         </div>
@@ -324,14 +324,14 @@ export function ReportPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/camera"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/30"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-1.5 text-xs font-bold text-burnt hover:bg-sage/80"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />
             <span>Check visibility with camera</span>
           </Link>
 
-          <div className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200">
-            <MapPin className="h-4 w-4 text-sky-400" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-burnt/60 bg-concrete px-3 py-2 text-xs text-burnt">
+            <MapPin className="h-4 w-4 text-burnt" aria-hidden="true" />
             {userPosition ? (
               <span>
                 {userPosition.lat.toFixed(4)}, {userPosition.lon.toFixed(4)}
@@ -350,16 +350,16 @@ export function ReportPage() {
         <div
           role="status"
           data-testid="offline-queue-banner"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400 bg-amber-950/75 px-4 py-3 text-sm font-semibold text-amber-100"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-burnt bg-concrete px-4 py-3 text-sm font-semibold text-burnt"
         >
           <div className="flex items-center gap-2">
-            <WifiOff className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
+            <WifiOff className="h-5 w-5 shrink-0 text-burnt" aria-hidden="true" />
             <span>
               Queued — will send when online ({queuedItems.length}{' '}
               {queuedItems.length === 1 ? 'report' : 'reports'} waiting)
             </span>
           </div>
-          <span className="text-xs text-amber-200">Stored in IndexedDB</span>
+          <span className="text-xs text-burnt/85">Stored in IndexedDB</span>
         </div>
       ) : null}
 
@@ -378,7 +378,7 @@ export function ReportPage() {
 
       <section aria-label="Hazard reports map" className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-white">Live Hazard Map</h2>
+          <h2 className="text-base font-bold text-burnt">Live Hazard Map</h2>
           <DataAge fetchedAt={reportsMeta.fetchedAt} stale={reportsMeta.stale} />
         </div>
         {reportsError ? (
@@ -395,9 +395,9 @@ export function ReportPage() {
       </section>
 
       <section aria-label="Active reports list" className="space-y-3">
-        <h2 className="text-base font-bold text-white">Recent Reports ({reports.length})</h2>
+        <h2 className="text-base font-bold text-burnt">Recent Reports ({reports.length})</h2>
         {reports.length === 0 ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-sm text-slate-300">
+          <div className="rounded-2xl border border-burnt/60 bg-concrete p-5 text-sm text-burnt/85">
             No reports in this area yet.
           </div>
         ) : (
@@ -416,18 +416,18 @@ export function ReportPage() {
                   <li
                     key={report.id}
                     data-testid={`report-card-${report.type}`}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-burnt/60 bg-concrete p-4"
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-base font-extrabold capitalize text-white">
+                        <span className="text-base font-extrabold capitalize text-burnt">
                           {report.type.replace('_', ' ')}
                         </span>
                         <span
                           className={
                             confirmed
-                              ? 'inline-flex items-center gap-1 rounded-full border border-emerald-400/60 bg-emerald-950/70 px-2.5 py-0.5 text-xs font-bold text-emerald-200'
-                              : 'inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-950/70 px-2.5 py-0.5 text-xs font-bold text-amber-200'
+                              ? 'inline-flex items-center gap-1 rounded-full border border-burnt bg-burnt px-2.5 py-0.5 text-xs font-bold text-sage'
+                              : 'inline-flex items-center gap-1 rounded-full border border-concrete bg-sage px-2.5 py-0.5 text-xs font-bold text-burnt'
                           }
                         >
                           {confirmed ? (
@@ -442,23 +442,23 @@ export function ReportPage() {
                       </div>
 
                       {report.visibility_class ? (
-                        <p className="mt-1 text-xs font-medium text-amber-300">
+                        <p className="mt-1 text-xs font-medium text-burnt">
                           Estimated visibility: {report.visibility_class.replace('_', ' ')}
                         </p>
                       ) : null}
 
                       {report.note ? (
-                        <p className="mt-1.5 text-sm text-slate-200">{report.note}</p>
+                        <p className="mt-1.5 text-sm text-burnt">{report.note}</p>
                       ) : null}
                     </div>
 
-                    <div className="space-y-2 border-t border-slate-800 pt-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                    <div className="space-y-2 border-t border-concrete pt-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-burnt/85">
                         <span>
                           <strong>{report.confirmations}</strong>{' '}
                           {report.confirmations === 1 ? 'confirmation' : 'confirmations'}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-slate-300">
+                        <span className="inline-flex items-center gap-1 text-burnt/85">
                           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                           {formatExpiryCountdown(report.created_at, undefined, nowMs)}
                         </span>
@@ -469,14 +469,14 @@ export function ReportPage() {
                           type="button"
                           onClick={() => void handleConfirmReport(report.id)}
                           data-testid={`confirm-report-btn-${report.id}`}
-                          className="min-h-[48px] w-full rounded-xl bg-amber-400 px-3 py-2 text-sm font-extrabold text-slate-950 hover:bg-amber-300"
+                          className="min-h-[48px] w-full rounded-xl bg-burnt px-3 py-2 text-sm font-extrabold text-sage hover:bg-burnt/85"
                         >
                           Confirm — I see it too
                         </button>
                       ) : report.device_id === deviceId ? (
-                        <p className="text-xs text-slate-400">Submitted by this device</p>
+                        <p className="text-xs text-burnt/85">Submitted by this device</p>
                       ) : confirmCheck.reason ? (
-                        <p className="text-xs text-slate-400">{confirmCheck.reason}</p>
+                        <p className="text-xs text-burnt/85">{confirmCheck.reason}</p>
                       ) : null}
                     </div>
                   </li>
