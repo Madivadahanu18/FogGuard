@@ -11,7 +11,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'icons/pwa-192x192.png', 'icons/pwa-512x512.png'],
+      includeAssets: [
+        'favicon.svg',
+        'icons/pwa-192x192.png',
+        'icons/pwa-512x512.png',
+      ],
       manifest: {
         id: '/',
         name: 'FogGuard',
@@ -48,7 +52,8 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: ({ url, request }) =>
-              request.method === 'GET' && url.pathname.startsWith('/api/'),
+              request.method === 'GET' &&
+              url.pathname.startsWith('/api/'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'fogguard-api-cache',
@@ -80,16 +85,24 @@ export default defineConfig({
       },
     }),
   ],
+
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
+
   build: {
     rollupOptions: {
+      maxParallelFileOps: 5,
       output: {
         manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom', 'zustand'],
+          'react-vendor': [
+            'react',
+            'react-dom',
+            'react-router-dom',
+            'zustand',
+          ],
           'map-vendor': ['leaflet', 'react-leaflet'],
         },
       },
