@@ -1,0 +1,82 @@
+:root {
+  --fg-canvas: #f3f6ef;
+  --fg-card: #e4ebdd;
+  --fg-leaf: #c5d5ba;
+  --fg-moss: #829b72;
+  --fg-pine: #496344;
+  --fg-linen: #e9e9e2;
+  --fg-ink: #263326;
+  --fg-muted: #687365;
+}
+
+html,
+body {
+  background-color: var(--fg-canvas);
+  color: var(--fg-ink);
+}
+
+input,
+select,
+textarea {
+  background-color: var(--fg-canvas);
+  color: var(--fg-ink);
+  border-color: rgba(130, 155, 114, 0.7);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--fg-muted);
+}
+
+::selection {
+  background-color: var(--fg-leaf);
+  color: var(--fg-ink);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--fg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--fg-leaf);
+  border: 2px solid var(--fg-canvas);
+  border-radius: 9999px;
+}
+
+/* Leaflet controls & popups themed to Soft Botanical Green + Warm Neutral without obscuring OSM tiles */
+.leaflet-container {
+  background-color: var(--fg-linen);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: var(--fg-canvas);
+  color: var(--fg-ink);
+  border: 1px solid var(--fg-moss);
+  box-shadow: 0 8px 20px -6px rgba(38, 51, 38, 0.16);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--fg-pine);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background-color: var(--fg-canvas);
+  color: var(--fg-pine);
+  border-color: var(--fg-leaf);
+}
+
+.leaflet-control-attribution {
+  background-color: rgba(243, 246, 239, 0.92) !important;
+  color: var(--fg-ink) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--fg-pine) !important;
+}

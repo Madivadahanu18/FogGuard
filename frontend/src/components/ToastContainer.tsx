@@ -5,27 +5,46 @@ import { useToastStore, type ToastItem, type ToastVariant } from '@/store';
 
 const VARIANT_STYLES: Record<
   ToastVariant,
-  { container: string; icon: typeof Info; iconClass: string }
+  {
+    container: string;
+    icon: typeof Info;
+    iconClass: string;
+    titleClass: string;
+    descClass: string;
+    closeClass: string;
+  }
 > = {
   info: {
-    container: 'border-sky-500 bg-slate-900 text-slate-50',
+    container: 'border-pine/30 border-l-moss bg-canvas text-ink ring-1 ring-leaf/60',
     icon: Info,
-    iconClass: 'text-sky-400',
+    iconClass: 'text-pine',
+    titleClass: 'text-ink',
+    descClass: 'text-muted',
+    closeClass: 'text-pine hover:bg-leaf/50',
   },
   success: {
-    container: 'border-emerald-500 bg-slate-900 text-slate-50',
+    container: 'border-pine/30 border-l-moss bg-canvas text-ink ring-1 ring-leaf/60',
     icon: CheckCircle2,
-    iconClass: 'text-emerald-400',
+    iconClass: 'text-pine',
+    titleClass: 'text-ink',
+    descClass: 'text-muted',
+    closeClass: 'text-pine hover:bg-leaf/50',
   },
   warning: {
-    container: 'border-amber-400 bg-slate-900 text-slate-50',
+    container: 'border-amber-500 border-l-amber-500 bg-canvas text-ink ring-1 ring-amber-400/50',
     icon: TriangleAlert,
-    iconClass: 'text-amber-300',
+    iconClass: 'text-amber-700',
+    titleClass: 'text-ink',
+    descClass: 'text-muted',
+    closeClass: 'text-pine hover:bg-leaf/50',
   },
   error: {
-    container: 'border-red-500 bg-slate-900 text-slate-50',
+    container: 'border-red-300 bg-red-700 text-white ring-1 ring-red-400',
     icon: AlertCircle,
-    iconClass: 'text-red-400',
+    iconClass: 'text-white',
+    titleClass: 'text-white',
+    descClass: 'text-red-100',
+    closeClass: 'text-red-100 hover:bg-red-800 hover:text-white',
   },
 };
 
@@ -48,15 +67,15 @@ function ToastCard({ toast }: { toast: ToastItem }) {
     <div
       role="status"
       className={clsx(
-        'pointer-events-auto flex w-full items-start gap-3 rounded-xl border-l-4 px-4 py-3 shadow-xl ring-1 ring-slate-700',
+        'pointer-events-auto flex w-full items-start gap-3 rounded-xl border-l-4 px-4 py-3 shadow-xl',
         style.container,
       )}
     >
       <Icon className={clsx('mt-0.5 h-5 w-5 shrink-0', style.iconClass)} aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-white">{toast.title}</p>
+        <p className={clsx('text-sm font-semibold', style.titleClass)}>{toast.title}</p>
         {toast.description ? (
-          <p className="mt-0.5 text-xs text-slate-300">{toast.description}</p>
+          <p className={clsx('mt-0.5 text-xs', style.descClass)}>{toast.description}</p>
         ) : null}
         {toast.action ? (
           <button
@@ -65,7 +84,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
               toast.action?.onClick();
               dismissToast(toast.id);
             }}
-            className="mt-2 inline-flex min-h-[32px] items-center rounded-lg bg-amber-400 px-3 py-1 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+            className="mt-2 inline-flex min-h-[32px] items-center rounded-lg bg-moss px-3 py-1 text-xs font-extrabold text-ink transition-colors hover:bg-pine hover:text-canvas"
           >
             {toast.action.label}
           </button>
@@ -75,7 +94,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
         type="button"
         onClick={() => dismissToast(toast.id)}
         aria-label="Dismiss notification"
-        className="rounded-md p-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+        className={clsx('rounded-md p-1', style.closeClass)}
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

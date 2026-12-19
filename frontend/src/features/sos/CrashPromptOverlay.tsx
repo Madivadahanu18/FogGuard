@@ -75,7 +75,7 @@ export function CrashPromptOverlay() {
           type="button"
           onClick={() => setCrashPromptOpen(false)}
           data-testid="crash-ok-cancel-btn"
-          className="min-h-[72px] w-full rounded-2xl border-2 border-white bg-slate-950 px-6 py-4 text-xl font-black uppercase tracking-wide text-white shadow-xl hover:bg-slate-800"
+          className="min-h-[72px] w-full rounded-2xl border-2 border-white bg-canvas px-6 py-4 text-xl font-black uppercase tracking-wide text-pine shadow-xl transition-colors hover:bg-leaf"
         >
           I am OK — Cancel SOS
         </button>

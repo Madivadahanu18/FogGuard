@@ -29,9 +29,13 @@ export class LiveProvider implements DataProvider {
     this.cache = cache;
   }
 
-  private async getWithCache<T>(cacheKey: string, path: string): Promise<ProviderResult<T>> {
+  private async getWithCache<T>(
+    cacheKey: string,
+    path: string,
+    timeoutMs?: number,
+  ): Promise<ProviderResult<T>> {
     try {
-      const data = await this.client.get<T>(path);
+      const data = await this.client.request<T>(path, { method: 'GET', timeoutMs });
       const fetchedAt = new Date().toISOString();
       await this.cache.write(cacheKey, data, fetchedAt);
       return {
@@ -63,7 +67,11 @@ export class LiveProvider implements DataProvider {
   }
 
   public createRoute(from: LatLon, to: LatLon): Promise<RouteSummary> {
-    return this.client.post<RouteSummary>('/api/route', { from, to });
+    return this.client.request<RouteSummary>('/api/route', {
+      method: 'POST',
+      body: { from, to },
+      timeoutMs: 25_000,
+    });
   }
 
   public getRouteSegments(routeId: string): Promise<ProviderResult<Segment[]>> {
@@ -71,14 +79,16 @@ export class LiveProvider implements DataProvider {
     return this.getWithCache<Segment[]>(
       `route-segments:${routeId}`,
       `/api/route/${encoded}/segments`,
+      25_000,
     );
   }
 
   public getPois(query: PoiQuery): Promise<ProviderResult<Poi[]>> {
+    const clampedRadiusKm = Math.min(25, Math.max(0.5, query.radius_km));
     const params = new URLSearchParams({
       lat: String(query.lat),
       lon: String(query.lon),
-      radius_km: String(query.radius_km),
+      radius_km: String(clampedRadiusKm),
     });
     const types = query.types?.length
       ? query.types.join(',')

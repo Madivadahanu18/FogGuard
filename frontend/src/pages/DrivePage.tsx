@@ -73,11 +73,11 @@ export function DrivePage() {
   const { supported: wakeLockSupported, locked: wakeLockActive } = useWakeLock(true);
 
   const activeGeometry = useMemo(
-    () => currentRoute?.geometry ?? DEMO_ROUTE.geometry ?? [],
-    [currentRoute],
+    () => currentRoute?.geometry ?? (mode === 'demo' ? (DEMO_ROUTE.geometry ?? []) : []),
+    [currentRoute, mode],
   );
   const routeIndex = useMemo(() => buildRouteIndex(activeGeometry), [activeGeometry]);
-  const totalRouteKm = routeIndex.totalKm || 275;
+  const totalRouteKm = routeIndex.totalKm || currentRoute?.distance_km || 275;
 
   // Bootstrap route/segments/POIs/emergency numbers for active mode
   useEffect(() => {
@@ -94,8 +94,25 @@ export function DrivePage() {
         }
       }
 
+      if (!route && mode === 'live') {
+        const online = useAppStore.getState().isOnline;
+        if (!online) {
+          const pack = await loadRoutePack();
+          if (pack && !cancelled) {
+            setCurrentRoute(pack.route);
+            setSegments(pack.segments);
+            setPois(pack.pois);
+            setEmergencyNumbers(pack.emergencyNumbers);
+            setReports(pack.reports);
+            setDataMeta({ fetchedAt: pack.segments_fetched_at, stale: true });
+          }
+        }
+        return;
+      }
+
       const targetRouteId = route?.route_id ?? DEMO_ROUTE.route_id;
       const fromCoord = route?.from ?? DEMO_ROUTE.from;
+      const toCoord = route?.to ?? DEMO_ROUTE.to;
       const online = useAppStore.getState().isOnline;
 
       if (!online && mode === 'live') {
@@ -111,32 +128,54 @@ export function DrivePage() {
         }
       }
 
+      const bounds = {
+        min_lat: Math.min(fromCoord.lat, toCoord.lat) - 0.5,
+        min_lon: Math.min(fromCoord.lon, toCoord.lon) - 0.5,
+        max_lat: Math.max(fromCoord.lat, toCoord.lat) + 0.5,
+        max_lon: Math.max(fromCoord.lon, toCoord.lon) + 0.5,
+      };
+
       try {
         setDriveError(null);
-        const [segRes, poiRes, emergencyRes, repRes, stoppedRes] = await Promise.all([
-          provider.getRouteSegments(targetRouteId),
-          provider.getPois({ lat: fromCoord.lat, lon: fromCoord.lon, radius_km: 300 }),
-          provider.getEmergencyNumbers(route?.country_code ?? 'IN'),
-          provider.getReports({ min_lat: 15, min_lon: 77, max_lat: 19, max_lon: 82 }),
-          provider.getStoppedTraffic(targetRouteId),
-        ]);
+        const [segResult, poiResult, emergencyResult, repResult, stoppedResult] =
+          await Promise.allSettled([
+            provider.getRouteSegments(targetRouteId),
+            provider.getPois({ lat: fromCoord.lat, lon: fromCoord.lon, radius_km: 25 }),
+            provider.getEmergencyNumbers(route?.country_code ?? 'IN'),
+            provider.getReports(bounds),
+            provider.getStoppedTraffic(targetRouteId),
+          ]);
         if (cancelled) return;
-        setSegments(segRes.data);
-        setPois(poiRes.data);
-        setEmergencyNumbers(emergencyRes.data);
-        setReports(repRes.data);
-        setStoppedTraffic(stoppedRes.data);
-        setDataMeta({ fetchedAt: segRes.fetched_at, stale: segRes.stale });
+        if (segResult.status === 'fulfilled') {
+          setSegments(segResult.value.data);
+          setDataMeta({ fetchedAt: segResult.value.fetched_at, stale: segResult.value.stale });
+        }
+        if (poiResult.status === 'fulfilled') {
+          setPois(poiResult.value.data);
+        }
+        if (emergencyResult.status === 'fulfilled') {
+          setEmergencyNumbers(emergencyResult.value.data);
+        }
+        if (repResult.status === 'fulfilled') {
+          setReports(repResult.value.data);
+        }
+        if (stoppedResult.status === 'fulfilled') {
+          setStoppedTraffic(stoppedResult.value.data);
+        }
       } catch {
-        const pack = await loadRoutePack();
-        if (pack && !cancelled) {
-          setCurrentRoute(pack.route);
-          setSegments(pack.segments);
-          setPois(pack.pois);
-          setEmergencyNumbers(pack.emergencyNumbers);
-          setReports(pack.reports);
-          setDataMeta({ fetchedAt: pack.segments_fetched_at, stale: true });
-        } else if (!cancelled && mode === 'live') {
+        if (!online && mode === 'live') {
+          const pack = await loadRoutePack();
+          if (pack && !cancelled) {
+            setCurrentRoute(pack.route);
+            setSegments(pack.segments);
+            setPois(pack.pois);
+            setEmergencyNumbers(pack.emergencyNumbers);
+            setReports(pack.reports);
+            setDataMeta({ fetchedAt: pack.segments_fetched_at, stale: true });
+            return;
+          }
+        }
+        if (!cancelled && mode === 'live') {
           setDriveError('Live corridor updates unavailable.');
         }
       }
@@ -368,10 +407,18 @@ export function DrivePage() {
     try {
       const transcript = await captureVoiceTranscript(voiceLang);
       const parsed = parseSpokenReport(transcript ?? '');
-      const pos = userPosition ?? {
-        lat: DEMO_ROUTE.from.lat,
-        lon: DEMO_ROUTE.from.lon,
-      };
+      const pos =
+        userPosition ??
+        currentRoute?.from ??
+        (mode === 'demo' ? { lat: DEMO_ROUTE.from.lat, lon: DEMO_ROUTE.from.lon } : null);
+      if (!pos) {
+        pushToast({
+          title: 'Location required',
+          description: 'Enable GPS or plan a route before submitting a voice report.',
+          variant: 'warning',
+        });
+        return;
+      }
       const created = await provider.createReport({
         device_id: deviceId,
         type: parsed.type,
@@ -423,7 +470,7 @@ export function DrivePage() {
           onClick={() => void handleVoiceReport()}
           disabled={reportingVoice}
           data-testid="drive-voice-report-btn"
-          className="inline-flex min-h-[64px] items-center justify-center gap-3 rounded-2xl border-2 border-amber-200 bg-amber-500 px-6 py-4 text-xl font-black uppercase tracking-wide text-slate-950 shadow-xl hover:bg-amber-400 disabled:opacity-60"
+          className="inline-flex min-h-[64px] items-center justify-center gap-3 rounded-2xl border border-pine/30 bg-moss px-6 py-4 text-xl font-black uppercase tracking-wide text-ink shadow-md transition-colors hover:bg-pine hover:text-canvas disabled:bg-linen disabled:text-muted/60"
         >
           <Mic className="h-6 w-6 shrink-0" aria-hidden="true" />
           <span>{reportingVoice ? 'Listening…' : 'Voice report'}</span>
@@ -457,7 +504,7 @@ export function DrivePage() {
 
           <section
             aria-label="Voice and screen controls"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-leaf/70 bg-card p-4 shadow-sm"
           >
             <div className="flex flex-wrap items-center gap-3">
               <button
@@ -469,28 +516,28 @@ export function DrivePage() {
                   setVoiceEnabled(!voiceEnabled);
                 }}
                 data-testid="voice-mute-btn"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-bold text-slate-100 hover:bg-slate-800"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-pine/40 bg-canvas px-4 py-2 text-sm font-bold text-pine transition-colors hover:bg-leaf/50"
               >
                 {voiceEnabled ? (
                   <>
-                    <Volume2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                    <Volume2 className="h-4 w-4 text-pine" aria-hidden="true" />
                     <span>Voice alerts on</span>
                   </>
                 ) : (
                   <>
-                    <VolumeX className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <VolumeX className="h-4 w-4 text-muted" aria-hidden="true" />
                     <span>Muted</span>
                   </>
                 )}
               </button>
 
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+              <label className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <span>Language</span>
                 <select
                   value={voiceLang}
                   onChange={(e) => setVoiceLang(e.target.value)}
                   data-testid="voice-lang-select"
-                  className="min-h-[44px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-white"
+                  className="min-h-[44px] rounded-xl border border-moss/60 bg-canvas px-3 py-1.5 text-sm text-ink"
                 >
                   {VOICE_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
@@ -501,9 +548,9 @@ export function DrivePage() {
               </label>
             </div>
 
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-muted">
               Screen wake lock:{' '}
-              <strong className="text-slate-200">
+              <strong className="text-ink">
                 {!wakeLockSupported ? 'Unsupported' : wakeLockActive ? 'Active' : 'Standby'}
               </strong>
             </div>
@@ -512,12 +559,12 @@ export function DrivePage() {
           {voiceHistory.length > 0 ? (
             <section
               aria-label="Recent voice announcements"
-              className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4"
+              className="rounded-xl border border-leaf/70 bg-card p-4 shadow-sm"
             >
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-pine">
                 Recent Voice Announcements
               </h2>
-              <ul className="mt-2 space-y-1 text-sm text-slate-200">
+              <ul className="mt-2 space-y-1 text-sm text-ink">
                 {voiceHistory.map((item, idx) => (
                   <li key={`${idx}-${item}`}>• {item}</li>
                 ))}

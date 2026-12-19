@@ -37,10 +37,10 @@ export function EmergencyNumbersCard({
     <section
       aria-label={`Emergency numbers for ${countryCode}`}
       data-testid="emergency-numbers-card"
-      className="rounded-2xl border border-red-500/50 bg-slate-900 p-4"
+      className="rounded-xl border border-leaf/70 bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-red-300">
+        <h2 className="text-sm font-extrabold uppercase tracking-wider text-pine">
           Emergency Numbers ({countryCode})
         </h2>
         <DataAge fetchedAt={fetchedAt} stale={stale} />
@@ -63,7 +63,7 @@ export function EmergencyNumbersCard({
                 'flex min-h-[56px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center transition-colors',
                 entry.primary
                   ? 'border-red-300 bg-red-600 text-white hover:bg-red-500'
-                  : 'border-slate-700 bg-slate-950 text-slate-100 hover:border-red-400 hover:bg-slate-800',
+                  : 'border-pine/30 bg-canvas text-ink hover:bg-leaf/50',
               )}
             >
               <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide">

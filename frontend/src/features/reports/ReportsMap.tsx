@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { useMemo, useRef, useState } from 'react';
+import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from 'react-leaflet';
+import { InitialMapCenter, MapResizeObserver } from '@/components/MapStability';
 import { OfflineRouteSvg } from '@/features/offline/OfflineRouteSvg';
 import { ReportsMapLayer } from '@/features/reports/ReportsMapLayer';
 import { useAppStore } from '@/store';
@@ -14,15 +15,15 @@ interface ReportsMapProps {
   onConfirmReport: (reportId: string) => Promise<void>;
 }
 
-function RecenterOnPosition({ center }: { center: [number, number] }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, map.getZoom(), { animate: true });
-  }, [center, map]);
-  return null;
-}
-
-const DEFAULT_CENTER: [number, number] = [16.91, 80.08]; // NH65 corridor default
+const DEFAULT_CENTER: [number, number] = [16.91, 80.08];
+const ROUTE_LINE_OPTIONS = { color: '#496344', weight: 4, opacity: 0.75 };
+const USER_MARKER_OPTIONS = {
+  color: '#F3F6EF',
+  weight: 2,
+  fillColor: '#496344',
+  fillOpacity: 1,
+};
+const USER_TOOLTIP_OFFSET: [number, number] = [0, -8];
 
 export function ReportsMap({
   reports,
@@ -37,6 +38,26 @@ export function ReportsMap({
   const segments = useAppStore((s) => s.segments);
   const [tilesFailed, setTilesFailed] = useState(false);
 
+  // Capture initial center once so MapContainer never remounts or jumps on polling/GPS updates
+  const initialCenterRef = useRef<[number, number]>(
+    userPosition
+      ? [userPosition.lat, userPosition.lon]
+      : currentRoute?.from
+        ? [currentRoute.from.lat, currentRoute.from.lon]
+        : reports[0]
+          ? [reports[0].lat, reports[0].lon]
+          : DEFAULT_CENTER,
+  );
+
+  const anchorLat = userPosition?.lat ?? currentRoute?.from.lat ?? reports[0]?.lat ?? DEFAULT_CENTER[0];
+  const anchorLon = userPosition?.lon ?? currentRoute?.from.lon ?? reports[0]?.lon ?? DEFAULT_CENTER[1];
+  const hasRealAnchor = Boolean(userPosition || currentRoute?.from || reports[0]);
+
+  const userCenter = useMemo<[number, number] | null>(
+    () => (userPosition ? [userPosition.lat, userPosition.lon] : null),
+    [userPosition],
+  );
+
   if (!isOnline || tilesFailed) {
     return (
       <OfflineRouteSvg
@@ -48,18 +69,17 @@ export function ReportsMap({
     );
   }
 
-  const center: [number, number] = userPosition
-    ? [userPosition.lat, userPosition.lon]
-    : reports[0]
-      ? [reports[0].lat, reports[0].lon]
-      : DEFAULT_CENTER;
-
   return (
     <div
       data-testid="reports-map"
-      className="h-80 w-full overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 sm:h-96"
+      className="relative h-80 w-full overflow-hidden rounded-xl border border-leaf/70 bg-linen shadow-sm sm:h-96"
     >
-      <MapContainer center={center} zoom={10} className="h-full w-full" scrollWheelZoom={false}>
+      <MapContainer
+        center={initialCenterRef.current}
+        zoom={10}
+        className="h-full w-full"
+        scrollWheelZoom={false}
+      >
         <TileLayer
           attribution="&copy; OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -71,28 +91,17 @@ export function ReportsMap({
             },
           }}
         />
-        <RecenterOnPosition center={center} />
+        <MapResizeObserver />
+        <InitialMapCenter lat={anchorLat} lon={anchorLon} hasAnchor={hasRealAnchor} />
 
         {routeGeometry && routeGeometry.length >= 2 ? (
-          <Polyline
-            positions={routeGeometry}
-            pathOptions={{ color: '#38BDF8', weight: 4, opacity: 0.75 }}
-          />
+          <Polyline positions={routeGeometry} pathOptions={ROUTE_LINE_OPTIONS} />
         ) : null}
 
-        {userPosition ? (
-          <CircleMarker
-            center={[userPosition.lat, userPosition.lon]}
-            radius={8}
-            pathOptions={{
-              color: '#FFFFFF',
-              weight: 2,
-              fillColor: '#38BDF8',
-              fillOpacity: 1,
-            }}
-          >
-            <Tooltip direction="top" offset={[0, -8]}>
-              <span className="text-xs font-bold text-slate-950">Your location</span>
+        {userCenter ? (
+          <CircleMarker center={userCenter} radius={8} pathOptions={USER_MARKER_OPTIONS}>
+            <Tooltip direction="top" offset={USER_TOOLTIP_OFFSET}>
+              <span className="text-xs font-bold text-ink">Your location</span>
             </Tooltip>
           </CircleMarker>
         ) : null}

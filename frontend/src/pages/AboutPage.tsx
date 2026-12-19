@@ -41,11 +41,11 @@ const ADVISORY_SPEED_TABLE = [
 export function AboutPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-      <header className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      <header className="rounded-xl border border-leaf/70 bg-card p-5 shadow-sm sm:p-6">
+        <h1 className="text-2xl font-extrabold tracking-tight text-pine sm:text-3xl">
           About FogGuard
         </h1>
-        <p className="mt-2 text-sm text-slate-200 sm:text-base">
+        <p className="mt-2 text-sm text-ink sm:text-base">
           Winter fog drops highway visibility below stopping distance within minutes, turning
           unexpected stopped traffic into multi-vehicle pileups and delaying emergency response.
           FogGuard does not predict accidents — it helps drivers anticipate low-visibility segments,
@@ -57,17 +57,17 @@ export function AboutPage() {
       <div
         role="note"
         data-testid="about-advisory-disclaimer"
-        className="flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-950/70 p-4 text-sm font-extrabold text-amber-100"
+        className="flex items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-950/70 p-4 text-sm font-extrabold text-amber-100"
       >
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
         <span>Advisory only — always follow road signs and police instructions.</span>
       </div>
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-base font-extrabold text-white">
+      <section className="rounded-xl border border-leaf/70 bg-card p-5 shadow-sm">
+        <h2 className="text-base font-extrabold text-pine">
           How Fog Levels &amp; Advisory Speeds Are Calculated
         </h2>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-ink">
           Routes are split into ~2 km segments combining Open-Meteo hourly visibility, nearby METAR
           observations, and confirmed driver reports. Visibility bands follow IMD/WMO definitions,
           and advisory speeds ensure stopping distance (reaction time 2.5 s + wet-road braking at
@@ -75,21 +75,21 @@ export function AboutPage() {
           below 500 m.
         </p>
 
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-linen">
           <table className="w-full min-w-[420px] border-collapse text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-pine bg-pine text-xs uppercase tracking-wider text-canvas">
                 <th className="px-3 py-2">Visibility</th>
                 <th className="px-3 py-2">Category</th>
                 <th className="px-3 py-2">Advisory</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 text-slate-200">
+            <tbody className="divide-y divide-linen text-ink">
               {ADVISORY_SPEED_TABLE.map((row) => (
-                <tr key={row.visibility}>
+                <tr key={row.visibility} className="odd:bg-canvas even:bg-card/60">
                   <td className="px-3 py-2 font-mono">{row.visibility}</td>
                   <td className="px-3 py-2 font-semibold">{row.level}</td>
-                  <td className="px-3 py-2 font-bold text-amber-300">{row.advisory}</td>
+                  <td className="px-3 py-2 font-bold text-pine">{row.advisory}</td>
                 </tr>
               ))}
             </tbody>
@@ -99,35 +99,16 @@ export function AboutPage() {
 
       <FogLegend />
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-base font-extrabold text-white">Data Sources &amp; Licences</h2>
+      <section className="rounded-xl border border-leaf/70 bg-card p-5 shadow-sm">
+        <h2 className="text-base font-extrabold text-pine">Data Sources &amp; Licences</h2>
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {DATA_SOURCES.map((source) => (
-            <li
-              key={source.name}
-              className="rounded-xl border border-slate-800 bg-slate-950/75 p-4"
-            >
-              <div className="text-sm font-bold text-white">{source.name}</div>
-              <div className="mt-0.5 text-xs font-semibold text-amber-300">{source.license}</div>
-              <p className="mt-1.5 text-xs text-slate-300">{source.details}</p>
+            <li key={source.name} className="rounded-xl border border-linen bg-canvas p-4">
+              <div className="text-sm font-bold text-pine">{source.name}</div>
+              <div className="mt-0.5 text-xs font-semibold text-ink/80">{source.license}</div>
+              <p className="mt-1.5 text-xs text-muted">{source.details}</p>
             </li>
           ))}
-        </ul>
-      </section>
-
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-base font-extrabold text-white">AI Tools Used</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-300">
-          <li>
-            <strong>Antigravity (Google DeepMind)</strong> — agentic coding assistant used to build
-            and verify the React TypeScript PWA, offline Workbox/IndexedDB layer, unit tests, and
-            accessibility checks.
-          </li>
-          <li>
-            <strong>On-device deterministic heuristics</strong> — Dark Channel Prior, RMS contrast,
-            and Sobel edge density run locally inside a Web Worker; no cloud AI or image uploads are
-            used.
-          </li>
         </ul>
       </section>
     </div>

@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import { interpolateAlongRoute, buildRouteIndex } from '@/lib/geo/route';
+import { buildRouteIndex, interpolateAlongRoute } from '@/lib/geo/route';
 import { FOG_LEVEL_TOKENS } from '@/styles/fogTokens';
 import type { Report, RouteSummary, Segment } from '@/types/domain';
 
@@ -25,7 +25,7 @@ export function OfflineRouteSvg({
 
   if (allPoints.length < 2) {
     return (
-      <div className="rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center text-sm text-slate-300">
+      <div className="rounded-xl border border-linen bg-card p-6 text-center text-sm text-muted">
         No offline route geometry available.
       </div>
     );
@@ -83,23 +83,23 @@ export function OfflineRouteSvg({
   return (
     <div
       data-testid="offline-route-svg"
-      className="space-y-4 rounded-2xl border border-amber-500/50 bg-slate-900 p-4"
+      className="space-y-4 rounded-xl border border-leaf/70 bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-300">{title}</h3>
-        <span className="text-xs text-slate-300">Map tiles offline — vector corridor view</span>
+        <h3 className="text-sm font-extrabold uppercase tracking-wider text-pine">{title}</h3>
+        <span className="text-xs text-muted">Map tiles offline — vector corridor view</span>
       </div>
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="Route fog segments vector diagram"
-        className="h-56 w-full rounded-xl border border-slate-800 bg-slate-950"
+        className="h-56 w-full rounded-xl border border-linen bg-canvas"
       >
         {geometry.length >= 2 ? (
           <polyline
             fill="none"
-            stroke="#334155"
+            stroke="#C5D5BA"
             strokeWidth="8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -126,12 +126,12 @@ export function OfflineRouteSvg({
 
         {kmMarkers.map((m, idx) => (
           <g key={`${m.km}-${idx}`}>
-            <circle cx={m.x} cy={m.y} r="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1.5" />
+            <circle cx={m.x} cy={m.y} r="4" fill="#E4EBDD" stroke="#496344" strokeWidth="1.5" />
             <text
               x={m.x}
               y={Math.max(14, m.y - 8)}
               textAnchor="middle"
-              fill="#CBD5E1"
+              fill="#496344"
               fontSize="10"
               fontWeight="700"
             >
@@ -151,7 +151,7 @@ export function OfflineRouteSvg({
                   x={rx}
                   y={Math.min(height - 6, ry + 18)}
                   textAnchor="middle"
-                  fill="#FCA5A5"
+                  fill="#991B1B"
                   fontSize="10"
                   fontWeight="800"
                 >
@@ -163,12 +163,12 @@ export function OfflineRouteSvg({
       </svg>
 
       <div className="space-y-2">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-pine">
           Offline Hazard List ({hazardSegments.length} fog segments, {reports.length} reports)
         </h4>
 
         {hazardSegments.length === 0 && reports.length === 0 ? (
-          <p className="text-sm text-slate-300">No fog reported along this saved route.</p>
+          <p className="text-sm text-muted">No fog reported along this saved route.</p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {reports
@@ -176,10 +176,10 @@ export function OfflineRouteSvg({
               .map((r) => (
                 <li
                   key={r.id}
-                  className="flex items-start gap-2 rounded-xl border border-red-500/60 bg-red-950/40 px-3 py-2 text-xs text-red-100"
+                  className="flex items-start gap-2 rounded-xl border border-red-700 bg-red-600 px-3 py-2 text-xs text-white"
                 >
                   <AlertTriangle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-red-300"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-white"
                     aria-hidden="true"
                   />
                   <div>
@@ -195,15 +195,15 @@ export function OfflineRouteSvg({
               return (
                 <li
                   key={seg.segment_id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-linen bg-canvas px-3 py-2 text-xs"
                 >
-                  <span className="font-bold text-white">
+                  <span className="font-bold text-ink">
                     {typeof seg.start_km === 'number' && typeof seg.end_km === 'number'
                       ? `km ${seg.start_km}–${seg.end_km}`
                       : `Segment ${seg.index + 1}`}{' '}
                     · {token.label}
                   </span>
-                  <span className="text-amber-300">
+                  <span className="text-muted">
                     {seg.advisory_speed_kmh
                       ? `Advisory ${seg.advisory_speed_kmh} km/h`
                       : token.visibilityRange}

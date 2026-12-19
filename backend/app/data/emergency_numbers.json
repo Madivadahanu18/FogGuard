@@ -1,0 +1,67 @@
+{
+  "IN": {
+    "general": "112",
+    "police": "100",
+    "ambulance": "108",
+    "fire": "101",
+    "highway_helpline": "1033"
+  },
+  "US": {
+    "general": "911",
+    "police": "911",
+    "ambulance": "911",
+    "fire": "911"
+  },
+  "GB": {
+    "general": "999",
+    "police": "999",
+    "ambulance": "999",
+    "fire": "999"
+  },
+  "AU": {
+    "general": "000",
+    "police": "000",
+    "ambulance": "000",
+    "fire": "000"
+  },
+  "CA": {
+    "general": "911",
+    "police": "911",
+    "ambulance": "911",
+    "fire": "911"
+  },
+  "AT": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "BE": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "BG": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "HR": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "CY": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "CZ": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "DK": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "EE": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "FI": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "FR": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "DE": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "GR": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "HU": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "IE": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "IT": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "LV": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "LT": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "LU": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "MT": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "NL": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "PL": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "PT": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "RO": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "SK": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "SI": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "ES": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "SE": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "EU": { "general": "112", "police": "112", "ambulance": "112", "fire": "112" },
+  "DEFAULT": {
+    "general": "112",
+    "police": "112",
+    "ambulance": "112",
+    "fire": "112"
+  }
+}

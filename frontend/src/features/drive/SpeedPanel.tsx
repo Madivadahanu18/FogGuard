@@ -18,17 +18,29 @@ export function SpeedPanel({ speedKmh, advisorySpeedKmh }: SpeedPanelProps) {
         'grid grid-cols-2 gap-3 rounded-2xl border-2 p-4 transition-colors sm:p-5',
         isOverAdvisory
           ? 'border-red-300 bg-red-900/95 text-white'
-          : 'border-slate-700 bg-slate-900 text-slate-50',
+          : 'border-leaf/70 bg-card text-ink shadow-sm',
       )}
     >
       <div className="flex flex-col justify-between">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-300">
+        <span
+          className={clsx(
+            'inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider',
+            isOverAdvisory ? 'text-red-100' : 'text-muted',
+          )}
+        >
           <Gauge className="h-4 w-4" aria-hidden="true" />
           Current speed
         </span>
         <div className="mt-1 flex items-baseline gap-1.5">
           <span className="text-4xl font-black tabular-nums sm:text-5xl">{roundedSpeed}</span>
-          <span className="text-sm font-semibold text-slate-300">km/h</span>
+          <span
+            className={clsx(
+              'text-sm font-semibold',
+              isOverAdvisory ? 'text-red-100' : 'text-muted',
+            )}
+          >
+            km/h
+          </span>
         </div>
         {isOverAdvisory ? (
           <span className="mt-1 text-xs font-extrabold uppercase tracking-wide text-red-200">
@@ -37,17 +49,34 @@ export function SpeedPanel({ speedKmh, advisorySpeedKmh }: SpeedPanelProps) {
         ) : null}
       </div>
 
-      <div className="flex flex-col justify-between border-l border-white/15 pl-4">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">Advisory</span>
+      <div className={clsx('flex flex-col justify-between border-l pl-4', isOverAdvisory ? 'border-red-200/30' : 'border-leaf')}>
+        <span
+          className={clsx(
+            'text-xs font-bold uppercase tracking-wider',
+            isOverAdvisory ? 'text-red-100' : 'text-muted',
+          )}
+        >
+          Advisory
+        </span>
         <div className="mt-1 flex items-baseline gap-1.5">
-          <span className="text-4xl font-black tabular-nums text-amber-300 sm:text-5xl">
+          <span
+            className={clsx(
+              'text-4xl font-black tabular-nums sm:text-5xl',
+              isOverAdvisory ? 'text-white' : 'text-pine',
+            )}
+          >
             {advisorySpeedKmh !== null ? advisorySpeedKmh : '—'}
           </span>
-          <span className="text-sm font-semibold text-slate-300">
+          <span
+            className={clsx(
+              'text-sm font-semibold',
+              isOverAdvisory ? 'text-red-100' : 'text-muted',
+            )}
+          >
             {advisorySpeedKmh !== null ? 'km/h' : 'Posted limit'}
           </span>
         </div>
-        <span className="mt-1 text-xs text-slate-300">
+        <span className={clsx('mt-1 text-xs', isOverAdvisory ? 'text-red-100' : 'text-muted')}>
           {advisorySpeedKmh !== null ? 'IMD visibility stopping guide' : 'Use posted road limit'}
         </span>
       </div>

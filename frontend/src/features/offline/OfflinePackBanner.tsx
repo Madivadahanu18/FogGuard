@@ -27,13 +27,13 @@ export function OfflinePackBanner() {
     <div
       role="status"
       data-testid="offline-pack-banner"
-      className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400 bg-amber-950/80 px-4 py-2.5 text-sm font-bold text-amber-100"
+      className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-leaf bg-card px-4 py-2.5 text-sm font-bold text-ink shadow-sm"
     >
       <span className="inline-flex items-center gap-2">
-        <WifiOff className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+        <WifiOff className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
         <span>Offline — data from {formatSavedTime(pack.saved_at)}</span>
       </span>
-      <span className="text-xs font-medium text-amber-200">
+      <span className="text-xs font-semibold text-muted">
         Using saved Route Pack ({pack.segments.length} segments · {pack.pois.length} POIs)
       </span>
     </div>

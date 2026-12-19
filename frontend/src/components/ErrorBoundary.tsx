@@ -40,26 +40,26 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div
           role="alert"
-          className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-slate-50"
+          className="flex min-h-screen items-center justify-center bg-canvas p-6 text-ink"
         >
-          <div className="w-full max-w-md rounded-2xl border-2 border-red-500 bg-slate-900 p-6 shadow-2xl">
-            <div className="flex items-center gap-3 text-red-400">
+          <div className="w-full max-w-md rounded-xl border border-leaf/70 bg-card p-6 shadow-lg">
+            <div className="flex items-center gap-3 text-pine">
               <AlertTriangle className="h-7 w-7 shrink-0" aria-hidden="true" />
-              <h1 className="text-xl font-bold text-white">Something went wrong</h1>
+              <h1 className="text-xl font-bold text-pine">Something went wrong</h1>
             </div>
-            <p className="mt-3 text-sm text-slate-200">{this.state.errorMessage}</p>
+            <p className="mt-3 text-sm text-ink">{this.state.errorMessage}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-pine/40 bg-canvas px-4 py-2 text-sm font-semibold text-pine transition-colors hover:bg-leaf/50"
               >
                 Try again
               </button>
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-moss px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-pine hover:text-canvas"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Reload app
