@@ -2,6 +2,12 @@ node_modules
 dist
 dist-ssr
 dev-dist
+.vite
+.eslintcache
+*.tsbuildinfo
 .env
-.env.local
+.env.*
+!.env.example
 *.local
+*.log
+

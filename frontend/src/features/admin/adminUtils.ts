@@ -40,17 +40,6 @@ export function filterAndSortReports(
   });
 }
 
-export function formatLastSuccess(iso: string | null | undefined, nowMs = Date.now()): string {
-  if (!iso) return 'last success unknown';
-  const ts = Date.parse(iso);
-  if (Number.isNaN(ts)) return 'last success unknown';
-  const diffMin = Math.max(0, Math.floor((nowMs - ts) / 60_000));
-  if (diffMin < 1) return 'last success <1 min ago';
-  if (diffMin < 60) return `last success ${diffMin} min ago`;
-  const diffHr = Math.floor(diffMin / 60);
-  return `last success ${diffHr} hr ago`;
-}
-
 const MODERATOR_KEY_SESSION_KEY = 'fogguard:moderator_key';
 
 export function loadModeratorKey(): string {

@@ -16,7 +16,7 @@ from app.core.fog import (
     is_fog_likely,
     map_weather_code_text,
 )
-from app.db import get_database
+from app.db import get_database, is_db_available, mark_db_unavailable
 from app.models.schemas import Weather, WeatherHourlyPoint
 
 logger = logging.getLogger("fogguard.open_meteo")
@@ -185,7 +185,7 @@ class OpenMeteoService:
     def _resolve_db(self) -> Any:
         if self._db is not None:
             return self._db
-        return get_database()
+        return get_database() if is_db_available() else None
 
     async def get_point(self, lat: float, lon: float) -> Weather:
         """Fetch current + 12 h visibility/weather for a single coordinate, using 30 min cache."""

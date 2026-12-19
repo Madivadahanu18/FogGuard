@@ -18,14 +18,14 @@ export function SpeedPanel({ speedKmh, advisorySpeedKmh }: SpeedPanelProps) {
         'grid grid-cols-2 gap-3 rounded-2xl border-2 p-4 transition-colors sm:p-5',
         isOverAdvisory
           ? 'border-red-300 bg-red-900/95 text-white'
-          : 'border-burnt/60 bg-concrete text-burnt',
+          : 'border-leaf/70 bg-card text-ink shadow-sm',
       )}
     >
       <div className="flex flex-col justify-between">
         <span
           className={clsx(
             'inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider',
-            isOverAdvisory ? 'text-red-100' : 'text-burnt/85',
+            isOverAdvisory ? 'text-red-100' : 'text-muted',
           )}
         >
           <Gauge className="h-4 w-4" aria-hidden="true" />
@@ -36,7 +36,7 @@ export function SpeedPanel({ speedKmh, advisorySpeedKmh }: SpeedPanelProps) {
           <span
             className={clsx(
               'text-sm font-semibold',
-              isOverAdvisory ? 'text-red-100' : 'text-burnt/85',
+              isOverAdvisory ? 'text-red-100' : 'text-muted',
             )}
           >
             km/h
@@ -49,11 +49,11 @@ export function SpeedPanel({ speedKmh, advisorySpeedKmh }: SpeedPanelProps) {
         ) : null}
       </div>
 
-      <div className="flex flex-col justify-between border-l border-burnt/25 pl-4">
+      <div className={clsx('flex flex-col justify-between border-l pl-4', isOverAdvisory ? 'border-red-200/30' : 'border-leaf')}>
         <span
           className={clsx(
             'text-xs font-bold uppercase tracking-wider',
-            isOverAdvisory ? 'text-red-100' : 'text-burnt/85',
+            isOverAdvisory ? 'text-red-100' : 'text-muted',
           )}
         >
           Advisory
@@ -62,7 +62,7 @@ export function SpeedPanel({ speedKmh, advisorySpeedKmh }: SpeedPanelProps) {
           <span
             className={clsx(
               'text-4xl font-black tabular-nums sm:text-5xl',
-              isOverAdvisory ? 'text-white' : 'text-burnt',
+              isOverAdvisory ? 'text-white' : 'text-pine',
             )}
           >
             {advisorySpeedKmh !== null ? advisorySpeedKmh : '—'}
@@ -70,13 +70,13 @@ export function SpeedPanel({ speedKmh, advisorySpeedKmh }: SpeedPanelProps) {
           <span
             className={clsx(
               'text-sm font-semibold',
-              isOverAdvisory ? 'text-red-100' : 'text-burnt/85',
+              isOverAdvisory ? 'text-red-100' : 'text-muted',
             )}
           >
             {advisorySpeedKmh !== null ? 'km/h' : 'Posted limit'}
           </span>
         </div>
-        <span className={clsx('mt-1 text-xs', isOverAdvisory ? 'text-red-100' : 'text-burnt/85')}>
+        <span className={clsx('mt-1 text-xs', isOverAdvisory ? 'text-red-100' : 'text-muted')}>
           {advisorySpeedKmh !== null ? 'IMD visibility stopping guide' : 'Use posted road limit'}
         </span>
       </div>

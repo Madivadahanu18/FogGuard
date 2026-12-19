@@ -30,17 +30,17 @@ export function DemoSimulatorControls({
     <section
       aria-label="Demo route simulator"
       data-testid="demo-simulator-controls"
-      className="rounded-2xl border border-yellow-500/60 bg-concrete p-4"
+      className="rounded-xl border border-yellow-500/60 bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-extrabold uppercase tracking-wider text-burnt">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-pine">
             NH65 Demo Simulator (Vijayawada → Hyderabad)
           </h2>
-          <p className="text-xs text-burnt/85">
-            Position: <strong className="text-burnt">{simKm.toFixed(1)} km</strong> /{' '}
+          <p className="text-xs text-muted">
+            Position: <strong className="text-ink">{simKm.toFixed(1)} km</strong> /{' '}
             {totalKm.toFixed(0)} km · Speed multiplier:{' '}
-            <strong className="text-burnt">{multiplier}x</strong>
+            <strong className="text-ink">{multiplier}x</strong>
           </p>
         </div>
 
@@ -74,7 +74,7 @@ export function DemoSimulatorControls({
                 'min-h-[48px] rounded-xl border px-3.5 py-2 text-sm font-bold',
                 multiplier === m
                   ? 'border-yellow-500 bg-yellow-400 text-black'
-                  : 'border-burnt bg-sage text-burnt hover:bg-sage/80',
+                  : 'border-pine/40 bg-canvas text-pine hover:bg-leaf/50',
               )}
             >
               {m}x
@@ -84,7 +84,7 @@ export function DemoSimulatorControls({
           <button
             type="button"
             onClick={() => onJumpKm(30)}
-            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-2 text-xs font-semibold text-burnt hover:bg-sage/80"
+            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-pine/40 bg-canvas px-3 py-2 text-xs font-semibold text-pine transition-colors hover:bg-leaf/50"
           >
             <FastForward className="h-4 w-4" aria-hidden="true" />
             <span>km 30</span>
@@ -94,7 +94,7 @@ export function DemoSimulatorControls({
             type="button"
             onClick={onReset}
             aria-label="Reset demo simulation"
-            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-2 text-xs font-semibold text-burnt hover:bg-sage/80"
+            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-pine/40 bg-canvas px-3 py-2 text-xs font-semibold text-pine transition-colors hover:bg-leaf/50"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>

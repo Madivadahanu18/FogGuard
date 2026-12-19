@@ -246,3 +246,68 @@ def test_route_router_endpoints_end_to_end(monkeypatch: pytest.MonkeyPatch) -> N
         assert seg_res.status_code == 200
         assert len(seg_res.json()) >= 1
         assert seg_res.json()[0]["level"] == "no_data"
+
+
+def test_distinct_routes_work_when_db_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.services.routing.is_db_available", lambda: False)
+    monkeypatch.setattr("app.routers.route.is_db_available", lambda: False)
+    monkeypatch.setattr("app.services.open_meteo.is_db_available", lambda: False)
+
+    client = TestClient(create_app())
+    chennai_bengaluru = f"{OSRM_BASE_URL}/80.270700,13.082700;77.594600,12.971600"
+    mumbai_pune = f"{OSRM_BASE_URL}/72.877700,19.076000;73.856700,18.520400"
+
+    with respx.mock(assert_all_called=True) as router:
+        router.get(chennai_bengaluru).mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "routes": [
+                        {
+                            "distance": 346000.0,
+                            "duration": 21000.0,
+                            "geometry": {
+                                "type": "LineString",
+                                "coordinates": [[80.2707, 13.0827], [79.1325, 12.9165], [77.5946, 12.9716]],
+                            },
+                        }
+                    ]
+                },
+            )
+        )
+        router.get(mumbai_pune).mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "routes": [
+                        {
+                            "distance": 148000.0,
+                            "duration": 9600.0,
+                            "geometry": {
+                                "type": "LineString",
+                                "coordinates": [[72.8777, 19.0760], [73.3670, 18.7980], [73.8567, 18.5204]],
+                            },
+                        }
+                    ]
+                },
+            )
+        )
+        router.get(OPEN_METEO_URL).mock(side_effect=httpx.ReadTimeout("timeout"))
+
+        r1 = client.post(
+            "/api/route",
+            json={"from": {"lat": 13.0827, "lon": 80.2707}, "to": {"lat": 12.9716, "lon": 77.5946}},
+        )
+        r2 = client.post(
+            "/api/route",
+            json={"from": {"lat": 19.0760, "lon": 72.8777}, "to": {"lat": 18.5204, "lon": 73.8567}},
+        )
+        assert r1.status_code == 200 and r2.status_code == 200
+        assert r1.json()["route_id"] != r2.json()["route_id"]
+        assert r1.json()["distance_km"] == pytest.approx(346.0)
+        assert r2.json()["distance_km"] == pytest.approx(148.0)
+
+        s1 = client.get(f"/api/route/{r1.json()['route_id']}/segments")
+        s2 = client.get(f"/api/route/{r2.json()['route_id']}/segments")
+        assert s1.status_code == 200 and s2.status_code == 200
+        assert len(s1.json()) > len(s2.json())

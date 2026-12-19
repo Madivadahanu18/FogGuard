@@ -18,9 +18,9 @@ interface AdminReportsTableProps {
 }
 
 const STATUS_BADGE: Record<ReportStatus, string> = {
-  confirmed: 'border-burnt bg-burnt text-sage',
-  unconfirmed: 'border-concrete bg-sage text-burnt',
-  dismissed: 'border-concrete bg-concrete text-burnt/70',
+  confirmed: 'border-pine/30 bg-moss text-ink',
+  unconfirmed: 'border-leaf bg-leaf/60 text-pine',
+  dismissed: 'border-linen bg-linen text-muted',
 };
 
 const REPORT_TYPES = ['all', 'fog', 'accident', 'stopped_vehicle', 'obstacle', 'animal'];
@@ -40,19 +40,19 @@ export function AdminReportsTable({
   return (
     <section
       aria-label="Reports moderation table"
-      className="rounded-2xl border border-burnt/60 bg-concrete p-4"
+      className="rounded-xl border border-leaf/70 bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-extrabold text-burnt">Reports Queue ({rows.length})</h2>
+        <h2 className="text-base font-extrabold text-pine">Reports Queue ({rows.length})</h2>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1.5 text-xs text-burnt/85">
+          <label className="flex items-center gap-1.5 text-xs text-muted">
             <span>Type</span>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               data-testid="admin-filter-type"
-              className="min-h-[38px] rounded-xl border border-burnt bg-concrete px-2.5 py-1 text-xs font-semibold text-burnt"
+              className="min-h-[38px] rounded-xl border border-moss/60 bg-canvas px-2.5 py-1 text-xs font-semibold text-ink"
             >
               {REPORT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -62,13 +62,13 @@ export function AdminReportsTable({
             </select>
           </label>
 
-          <label className="flex items-center gap-1.5 text-xs text-burnt/85">
+          <label className="flex items-center gap-1.5 text-xs text-muted">
             <span>Status</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | ReportStatus)}
               data-testid="admin-filter-status"
-              className="min-h-[38px] rounded-xl border border-burnt bg-concrete px-2.5 py-1 text-xs font-semibold text-burnt"
+              className="min-h-[38px] rounded-xl border border-moss/60 bg-canvas px-2.5 py-1 text-xs font-semibold text-ink"
             >
               <option value="all">All statuses</option>
               <option value="unconfirmed">Unconfirmed</option>
@@ -77,13 +77,13 @@ export function AdminReportsTable({
             </select>
           </label>
 
-          <label className="flex items-center gap-1.5 text-xs text-burnt/85">
+          <label className="flex items-center gap-1.5 text-xs text-muted">
             <span>Sort</span>
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as SortDirection)}
               data-testid="admin-sort-order"
-              className="min-h-[38px] rounded-xl border border-burnt bg-concrete px-2.5 py-1 text-xs font-semibold text-burnt"
+              className="min-h-[38px] rounded-xl border border-moss/60 bg-canvas px-2.5 py-1 text-xs font-semibold text-ink"
             >
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
@@ -92,10 +92,10 @@ export function AdminReportsTable({
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-linen">
         <table className="w-full min-w-[760px] border-collapse text-left text-xs sm:text-sm">
           <thead>
-            <tr className="border-b border-burnt bg-burnt text-xs uppercase tracking-wider text-sage">
+            <tr className="border-b border-pine bg-pine text-xs uppercase tracking-wider text-canvas">
               <th className="px-3 py-2.5">Type</th>
               <th className="px-3 py-2.5">Location</th>
               <th className="px-3 py-2.5">Created</th>
@@ -105,10 +105,10 @@ export function AdminReportsTable({
               <th className="px-3 py-2.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-concrete">
+          <tbody className="divide-y divide-linen">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-burnt/85">
+                <td colSpan={7} className="bg-canvas px-3 py-6 text-center text-muted">
                   No reports match the selected filters.
                 </td>
               </tr>
@@ -120,30 +120,30 @@ export function AdminReportsTable({
                   <tr
                     key={report.id}
                     data-testid={`admin-row-${report.id}`}
-                    className="odd:bg-sage/50 even:bg-concrete"
+                    className="odd:bg-canvas even:bg-card/60"
                   >
-                    <td className="px-3 py-3 font-bold capitalize text-burnt">
+                    <td className="px-3 py-3 font-bold capitalize text-ink">
                       <div>{report.type.replace('_', ' ')}</div>
                       {report.note ? (
-                        <div className="max-w-xs truncate text-xs font-normal text-burnt/85">
+                        <div className="max-w-xs truncate text-xs font-normal text-muted">
                           {report.note}
                         </div>
                       ) : null}
                     </td>
-                    <td className="px-3 py-3 font-mono text-xs text-burnt">
+                    <td className="px-3 py-3 font-mono text-xs text-ink">
                       {report.lat.toFixed(4)}, {report.lon.toFixed(4)}
                       {typeof report.km_marker === 'number' ? ` (km ${report.km_marker})` : ''}
                     </td>
-                    <td className="px-3 py-3 text-xs text-burnt">
+                    <td className="px-3 py-3 text-xs text-muted">
                       {new Date(report.created_at).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
                       })}
                     </td>
-                    <td className="px-3 py-3 text-xs text-burnt">
+                    <td className="px-3 py-3 text-xs text-muted">
                       {formatExpiryCountdown(report.created_at)}
                     </td>
-                    <td className="px-3 py-3 font-bold text-burnt">{report.confirmations}</td>
+                    <td className="px-3 py-3 font-bold text-pine">{report.confirmations}</td>
                     <td className="px-3 py-3">
                       <span
                         className={clsx(
@@ -161,7 +161,7 @@ export function AdminReportsTable({
                           disabled={isBusy || status === 'confirmed'}
                           onClick={() => void onVerify(report.id)}
                           data-testid={`verify-btn-${report.id}`}
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-burnt px-2.5 py-1 text-xs font-bold text-sage hover:bg-burnt/85 disabled:bg-concrete/60 disabled:text-burnt/50"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-moss px-2.5 py-1 text-xs font-bold text-ink transition-colors hover:bg-pine hover:text-canvas disabled:bg-linen disabled:text-muted/60"
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Verify</span>
@@ -171,7 +171,7 @@ export function AdminReportsTable({
                           disabled={isBusy || status === 'dismissed'}
                           onClick={() => void onDismiss(report.id)}
                           data-testid={`dismiss-btn-${report.id}`}
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-burnt bg-sage px-2.5 py-1 text-xs font-bold text-burnt hover:bg-sage/80 disabled:border-concrete disabled:bg-concrete/60 disabled:text-burnt/50"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-pine/40 bg-canvas px-2.5 py-1 text-xs font-bold text-pine transition-colors hover:bg-leaf/50 disabled:border-linen disabled:bg-linen disabled:text-muted/60"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Dismiss</span>

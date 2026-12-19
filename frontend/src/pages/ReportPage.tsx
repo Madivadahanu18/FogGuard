@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BadgeCheck, Camera, Clock, MapPin, WifiOff } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ApiErrorBanner } from '@/components/ApiErrorBanner';
@@ -15,6 +15,7 @@ import {
 import { useOfflineReportSync } from '@/features/reports/useOfflineReportSync';
 import { NetworkError, TimeoutError, useProvider } from '@/lib/api';
 import { DEMO_ROUTE, interpolateNh65Coord } from '@/lib/api/demoFixtures';
+import { haversineKm } from '@/lib/geo/route';
 import {
   captureVoiceTranscript,
   isVoiceRecognitionSupported,
@@ -66,35 +67,51 @@ export function ReportPage() {
 
   const voiceSupported = isVoiceRecognitionSupported();
 
+  const fetchSeqRef = useRef(0);
+  const lastFetchedAnchorRef = useRef<{ lat: number; lon: number } | null>(null);
+
   const loadReports = useCallback(async () => {
+    const seq = ++fetchSeqRef.current;
     try {
       setReportsError(null);
-      const bounds = userPosition
+      const pos = useAppStore.getState().userPosition;
+      const routeOrigin = useAppStore.getState().currentRoute?.from;
+      const anchor = pos ?? routeOrigin;
+      if (anchor) {
+        lastFetchedAnchorRef.current = { lat: anchor.lat, lon: anchor.lon };
+      }
+      const bounds = anchor
         ? {
-            min_lat: userPosition.lat - 1.5,
-            min_lon: userPosition.lon - 1.5,
-            max_lat: userPosition.lat + 1.5,
-            max_lon: userPosition.lon + 1.5,
+            min_lat: anchor.lat - 1.5,
+            min_lon: anchor.lon - 1.5,
+            max_lat: anchor.lat + 1.5,
+            max_lon: anchor.lon + 1.5,
           }
-        : { min_lat: 15, min_lon: 77, max_lat: 19, max_lon: 82 };
+        : mode === 'demo'
+          ? { min_lat: 15, min_lon: 77, max_lat: 19, max_lon: 82 }
+          : { min_lat: 6, min_lon: 68, max_lat: 37, max_lon: 98 };
       const res = await provider.getReports(bounds);
+      if (seq !== fetchSeqRef.current) return;
       setReports(res.data);
       setReportsMeta({ fetchedAt: res.fetched_at, stale: res.stale });
     } catch {
+      if (seq !== fetchSeqRef.current) return;
       if (mode === 'live') {
         setReportsError('Unable to fetch nearby hazard reports.');
       }
     }
-  }, [mode, provider, setReports, userPosition]);
+  }, [mode, provider, setReports]);
 
   const { queuedItems, enqueueReport } = useOfflineReportSync(provider, (sent) => {
-    setReports([...sent, ...useAppStore.getState().reports]);
+    const existing = useAppStore.getState().reports;
+    const sentIds = new Set(sent.map((item) => item.id));
+    setReports([...sent, ...existing.filter((r) => !sentIds.has(r.id))]);
   });
 
-  // Ensure GPS position in LIVE mode or NH65 demo default in DEMO mode
+  // Ensure GPS position in LIVE mode (watch registered once per mode) or NH65 demo default
   useEffect(() => {
     if (mode === 'demo') {
-      if (!userPosition) {
+      if (!useAppStore.getState().userPosition) {
         const [lat, lon] = interpolateNh65Coord(62.5);
         setUserPosition({
           lat,
@@ -125,11 +142,28 @@ export function ReportPage() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [mode, setUserPosition, userPosition]);
+  }, [mode, setUserPosition]);
 
+  // Initial load + 30s background poll (cancels/ignores outdated responses cleanly)
   useEffect(() => {
     void loadReports();
+    const poll = window.setInterval(() => {
+      void loadReports();
+    }, 30_000);
+    return () => {
+      fetchSeqRef.current += 1;
+      window.clearInterval(poll);
+    };
   }, [loadReports]);
+
+  // Only re-fetch reports on GPS movement when anchor shifts > 5 km
+  useEffect(() => {
+    if (!userPosition) return;
+    const prev = lastFetchedAnchorRef.current;
+    if (!prev || haversineKm(prev, userPosition) > 5) {
+      void loadReports();
+    }
+  }, [loadReports, userPosition]);
 
   // Listen for demo cross-tab storage updates so a 2nd browser tab sees new reports immediately
   useEffect(() => {
@@ -199,7 +233,8 @@ export function ReportPage() {
         const created = await provider.createReport(input);
         recordReportTimestamp(deviceId);
         setNowMs(Date.now());
-        setReports([created, ...reports]);
+        const latest = useAppStore.getState().reports;
+        setReports([created, ...latest.filter((r) => r.id !== created.id)]);
         pushToast({
           title: `${payload.type.replace('_', ' ')} reported`,
           description: 'Visible on the map for nearby drivers.',
@@ -230,7 +265,6 @@ export function ReportPage() {
       isOnline,
       provider,
       pushToast,
-      reports,
       setReports,
       userPosition,
       voiceEnabled,
@@ -286,7 +320,11 @@ export function ReportPage() {
         } catch {
           // ignore
         }
-        setReports(reports.map((r) => (r.id === reportId ? updated : r)));
+        setReports(
+          useAppStore
+            .getState()
+            .reports.map((r) => (r.id === reportId ? updated : r)),
+        );
         pushToast({
           title: 'Report confirmed',
           description: `Total confirmations: ${updated.confirmations}`,
@@ -300,7 +338,7 @@ export function ReportPage() {
         });
       }
     },
-    [confirmedByMeIds, deviceId, provider, pushToast, reports, setReports],
+    [confirmedByMeIds, deviceId, provider, pushToast, setReports],
   );
 
   const prefillFog = searchParams.get('prefill') === 'fog';
@@ -313,10 +351,10 @@ export function ReportPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-burnt">
+          <h1 className="text-2xl font-extrabold tracking-tight text-pine">
             Report Visibility or Hazard
           </h1>
-          <p className="text-sm text-burnt/85">
+          <p className="text-sm text-muted">
             Anonymous community reports help drivers slow down before zero-visibility zones.
           </p>
         </div>
@@ -324,14 +362,14 @@ export function ReportPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/camera"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-burnt bg-sage px-3 py-1.5 text-xs font-bold text-burnt hover:bg-sage/80"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-pine/40 bg-canvas px-3 py-1.5 text-xs font-bold text-pine transition-colors hover:bg-leaf/50"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />
             <span>Check visibility with camera</span>
           </Link>
 
-          <div className="inline-flex items-center gap-2 rounded-xl border border-burnt/60 bg-concrete px-3 py-2 text-xs text-burnt">
-            <MapPin className="h-4 w-4 text-burnt" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-leaf/70 bg-card px-3 py-2 text-xs text-ink shadow-sm">
+            <MapPin className="h-4 w-4 text-pine" aria-hidden="true" />
             {userPosition ? (
               <span>
                 {userPosition.lat.toFixed(4)}, {userPosition.lon.toFixed(4)}
@@ -350,16 +388,16 @@ export function ReportPage() {
         <div
           role="status"
           data-testid="offline-queue-banner"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-burnt bg-concrete px-4 py-3 text-sm font-semibold text-burnt"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-pine/40 bg-leaf/50 px-4 py-3 text-sm font-semibold text-ink shadow-sm"
         >
           <div className="flex items-center gap-2">
-            <WifiOff className="h-5 w-5 shrink-0 text-burnt" aria-hidden="true" />
+            <WifiOff className="h-5 w-5 shrink-0 text-pine" aria-hidden="true" />
             <span>
               Queued — will send when online ({queuedItems.length}{' '}
               {queuedItems.length === 1 ? 'report' : 'reports'} waiting)
             </span>
           </div>
-          <span className="text-xs text-burnt/85">Stored in IndexedDB</span>
+          <span className="text-xs text-muted">Stored in IndexedDB</span>
         </div>
       ) : null}
 
@@ -378,7 +416,7 @@ export function ReportPage() {
 
       <section aria-label="Hazard reports map" className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-burnt">Live Hazard Map</h2>
+          <h2 className="text-base font-bold text-pine">Live Hazard Map</h2>
           <DataAge fetchedAt={reportsMeta.fetchedAt} stale={reportsMeta.stale} />
         </div>
         {reportsError ? (
@@ -395,9 +433,9 @@ export function ReportPage() {
       </section>
 
       <section aria-label="Active reports list" className="space-y-3">
-        <h2 className="text-base font-bold text-burnt">Recent Reports ({reports.length})</h2>
+        <h2 className="text-base font-bold text-pine">Recent Reports ({reports.length})</h2>
         {reports.length === 0 ? (
-          <div className="rounded-2xl border border-burnt/60 bg-concrete p-5 text-sm text-burnt/85">
+          <div className="rounded-xl border border-leaf/70 bg-card p-5 text-sm text-muted shadow-sm">
             No reports in this area yet.
           </div>
         ) : (
@@ -416,18 +454,18 @@ export function ReportPage() {
                   <li
                     key={report.id}
                     data-testid={`report-card-${report.type}`}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-burnt/60 bg-concrete p-4"
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-leaf/70 bg-card p-4 shadow-sm"
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-base font-extrabold capitalize text-burnt">
+                        <span className="text-base font-extrabold capitalize text-pine">
                           {report.type.replace('_', ' ')}
                         </span>
                         <span
                           className={
                             confirmed
-                              ? 'inline-flex items-center gap-1 rounded-full border border-burnt bg-burnt px-2.5 py-0.5 text-xs font-bold text-sage'
-                              : 'inline-flex items-center gap-1 rounded-full border border-concrete bg-sage px-2.5 py-0.5 text-xs font-bold text-burnt'
+                              ? 'inline-flex items-center gap-1 rounded-full border border-pine/30 bg-moss px-2.5 py-0.5 text-xs font-bold text-ink'
+                              : 'inline-flex items-center gap-1 rounded-full border border-leaf bg-leaf/60 px-2.5 py-0.5 text-xs font-bold text-pine'
                           }
                         >
                           {confirmed ? (
@@ -442,23 +480,23 @@ export function ReportPage() {
                       </div>
 
                       {report.visibility_class ? (
-                        <p className="mt-1 text-xs font-medium text-burnt">
+                        <p className="mt-1 text-xs font-medium text-ink/85">
                           Estimated visibility: {report.visibility_class.replace('_', ' ')}
                         </p>
                       ) : null}
 
                       {report.note ? (
-                        <p className="mt-1.5 text-sm text-burnt">{report.note}</p>
+                        <p className="mt-1.5 text-sm text-ink">{report.note}</p>
                       ) : null}
                     </div>
 
-                    <div className="space-y-2 border-t border-concrete pt-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-burnt/85">
+                    <div className="space-y-2 border-t border-linen pt-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                         <span>
-                          <strong>{report.confirmations}</strong>{' '}
+                          <strong className="text-ink">{report.confirmations}</strong>{' '}
                           {report.confirmations === 1 ? 'confirmation' : 'confirmations'}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-burnt/85">
+                        <span className="inline-flex items-center gap-1 text-muted">
                           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                           {formatExpiryCountdown(report.created_at, undefined, nowMs)}
                         </span>
@@ -469,14 +507,14 @@ export function ReportPage() {
                           type="button"
                           onClick={() => void handleConfirmReport(report.id)}
                           data-testid={`confirm-report-btn-${report.id}`}
-                          className="min-h-[48px] w-full rounded-xl bg-burnt px-3 py-2 text-sm font-extrabold text-sage hover:bg-burnt/85"
+                          className="min-h-[48px] w-full rounded-xl bg-moss px-3 py-2 text-sm font-extrabold text-ink transition-colors hover:bg-pine hover:text-canvas"
                         >
                           Confirm — I see it too
                         </button>
                       ) : report.device_id === deviceId ? (
-                        <p className="text-xs text-burnt/85">Submitted by this device</p>
+                        <p className="text-xs text-muted">Submitted by this device</p>
                       ) : confirmCheck.reason ? (
-                        <p className="text-xs text-burnt/85">{confirmCheck.reason}</p>
+                        <p className="text-xs text-muted">{confirmCheck.reason}</p>
                       ) : null}
                     </div>
                   </li>

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Path as PathParam, Query
 
-from app.db import get_database
+from app.db import get_database, is_db_available
 from app.models.schemas import GeocodeResult, RouteRequest, RouteSummary, Segment, StoppedTraffic
 from app.services.fusion import build_route_segments
 from app.services.geocode import GeocodeService
@@ -35,11 +35,13 @@ async def get_route_segments(
     route_id: str = PathParam(..., min_length=1, max_length=128),
 ) -> list[Segment]:
     """Return ~2 km segments along the route fused with Open-Meteo and nearby reports."""
-    return await build_route_segments(get_database(), route_id)
+    db = get_database() if is_db_available() else None
+    return await build_route_segments(db, route_id)
 
 
 @router.get("/route/{route_id}/stopped-traffic", response_model=list[StoppedTraffic])
 async def get_stopped_traffic(
     route_id: str = PathParam(..., min_length=1, max_length=128),
 ) -> list[StoppedTraffic]:
-    return await get_stopped_traffic_for_route(get_database(), route_id)
+    db = get_database() if is_db_available() else None
+    return await get_stopped_traffic_for_route(db, route_id)

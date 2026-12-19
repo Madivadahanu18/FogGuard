@@ -72,7 +72,7 @@ export const FOG_LEVEL_TOKENS: Record<FogLevel, FogLevelToken> = {
     dashArray: '1 8',
     patternLabel: 'Sparse dots (1 8)',
     visibilityRange: 'Unknown',
-    badgeClassName: 'border-concrete bg-[#9CA3AF] text-black',
+    badgeClassName: 'border-linen bg-[#9CA3AF] text-black',
   },
 };
 

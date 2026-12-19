@@ -31,10 +31,10 @@ export function CameraPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
       <header>
-        <h1 className="text-2xl font-extrabold tracking-tight text-burnt">
+        <h1 className="text-2xl font-extrabold tracking-tight text-pine">
           Check visibility with camera
         </h1>
-        <p className="mt-1 text-sm text-burnt/85">
+        <p className="mt-1 text-sm text-muted">
           On-device Dark Channel Prior + contrast + edge estimator. Runs locally in a Web Worker at
           160×120 every 1 s.
         </p>
@@ -43,18 +43,18 @@ export function CameraPage() {
       <div
         role="alert"
         data-testid="camera-passenger-warning"
-        className="flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-950/70 p-4 text-sm font-bold text-amber-100"
+        className="flex items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-950/70 p-4 text-sm font-bold text-amber-100"
       >
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
         <span>Passenger use or mounted phone only. Do not handle the phone while driving.</span>
       </div>
 
-      <div className="flex items-center gap-2 rounded-xl border border-burnt/60 bg-concrete px-3.5 py-2.5 text-xs text-burnt">
-        <Lock className="h-4 w-4 shrink-0 text-burnt" aria-hidden="true" />
+      <div className="flex items-center gap-2 rounded-xl border border-linen bg-card px-3.5 py-2.5 text-xs text-ink">
+        <Lock className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
         <span>No images are ever uploaded, transmitted, or stored.</span>
       </div>
 
-      <section className="rounded-2xl border border-burnt/60 bg-concrete p-4 sm:p-5">
+      <section className="rounded-xl border border-leaf/70 bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {!active ? (
             <button
@@ -62,7 +62,7 @@ export function CameraPage() {
               disabled={lockedBySpeed}
               onClick={() => void startCamera()}
               data-testid="camera-start-btn"
-              className="inline-flex min-h-[56px] items-center gap-2.5 rounded-2xl bg-burnt px-5 py-3 text-base font-black text-sage hover:bg-burnt/85 disabled:cursor-not-allowed disabled:bg-concrete/60 disabled:text-burnt/50"
+              className="inline-flex min-h-[56px] items-center gap-2.5 rounded-2xl bg-moss px-5 py-3 text-base font-black text-ink transition-colors hover:bg-pine hover:text-canvas disabled:cursor-not-allowed disabled:bg-linen disabled:text-muted/60"
             >
               <Camera className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>
@@ -81,8 +81,8 @@ export function CameraPage() {
             </button>
           )}
 
-          <span className="text-xs text-burnt/85">
-            Frames analyzed (5-frame smoothed): <strong className="text-burnt">{frameCount}</strong>
+          <span className="text-xs text-muted">
+            Frames analyzed (5-frame smoothed): <strong className="text-ink">{frameCount}</strong>
           </span>
         </div>
 
@@ -92,7 +92,7 @@ export function CameraPage() {
           </div>
         ) : null}
 
-        <div className="mt-4 overflow-hidden rounded-2xl border border-concrete bg-sage">
+        <div className="mt-4 overflow-hidden rounded-xl border border-linen bg-canvas">
           <video
             ref={videoRef}
             playsInline
@@ -105,11 +105,11 @@ export function CameraPage() {
         {estimate ? (
           <div
             data-testid="camera-estimate-card"
-            className="mt-4 space-y-4 rounded-2xl border border-concrete bg-sage p-4"
+            className="mt-4 space-y-4 rounded-xl border border-leaf bg-canvas p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-burnt/85">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted">
                   Camera estimate — not a measurement
                 </span>
                 <div className="mt-1 flex flex-wrap items-center gap-3">
@@ -121,9 +121,9 @@ export function CameraPage() {
                   >
                     {estimate.visibilityClass}
                   </span>
-                  <span className="text-sm font-bold text-burnt">
+                  <span className="text-sm font-bold text-ink">
                     Haze score:{' '}
-                    <strong className="text-burnt">{estimate.hazeScore.toFixed(2)}</strong> / 1.00
+                    <strong className="text-pine">{estimate.hazeScore.toFixed(2)}</strong> / 1.00
                   </span>
                 </div>
               </div>
@@ -132,29 +132,29 @@ export function CameraPage() {
                 type="button"
                 onClick={handleReportAsFog}
                 data-testid="camera-report-fog-btn"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-burnt px-4 py-2 text-sm font-extrabold text-sage hover:bg-burnt/85"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-moss px-4 py-2 text-sm font-extrabold text-ink transition-colors hover:bg-pine hover:text-canvas"
               >
                 <Flag className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Report this as fog</span>
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 border-t border-concrete pt-3 text-center text-xs">
-              <div className="rounded-xl bg-concrete p-2.5">
-                <div className="text-burnt/85">Dark Channel (top 60%)</div>
-                <div className="mt-0.5 text-base font-black text-burnt">
+            <div className="grid grid-cols-3 gap-2 border-t border-linen pt-3 text-center text-xs">
+              <div className="rounded-xl border border-linen bg-card p-2.5">
+                <div className="text-muted">Dark Channel (top 60%)</div>
+                <div className="mt-0.5 text-base font-black text-pine">
                   {estimate.dcpScore.toFixed(2)}
                 </div>
               </div>
-              <div className="rounded-xl bg-concrete p-2.5">
-                <div className="text-burnt/85">RMS Contrast</div>
-                <div className="mt-0.5 text-base font-black text-burnt">
+              <div className="rounded-xl border border-linen bg-card p-2.5">
+                <div className="text-muted">RMS Contrast</div>
+                <div className="mt-0.5 text-base font-black text-pine">
                   {estimate.rmsContrast.toFixed(3)}
                 </div>
               </div>
-              <div className="rounded-xl bg-concrete p-2.5">
-                <div className="text-burnt/85">Edge Density</div>
-                <div className="mt-0.5 text-base font-black text-burnt">
+              <div className="rounded-xl border border-linen bg-card p-2.5">
+                <div className="text-muted">Edge Density</div>
+                <div className="mt-0.5 text-base font-black text-pine">
                   {(estimate.edgeDensity * 100).toFixed(1)}%
                 </div>
               </div>

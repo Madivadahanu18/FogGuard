@@ -14,20 +14,20 @@ export function PagePlaceholder({ title, subtitle, routeTag, children }: PagePla
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-      <section className="rounded-2xl border border-burnt/60 bg-concrete p-5 sm:p-6">
+      <section className="rounded-xl border border-leaf/70 bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-md border border-burnt/60 bg-sage px-2.5 py-1 font-mono text-xs text-burnt">
+          <span className="rounded-md border border-pine/30 bg-leaf/60 px-2.5 py-1 font-mono text-xs text-pine">
             {routeTag}
           </span>
-          <span className="text-xs text-burnt/85">
-            Mode: <strong className="text-burnt">{mode.toUpperCase()}</strong> · Device:{' '}
-            <code className="text-burnt">{deviceId.slice(0, 8)}…</code>
+          <span className="text-xs text-muted">
+            Mode: <strong className="text-ink">{mode.toUpperCase()}</strong> · Device:{' '}
+            <code className="text-ink">{deviceId.slice(0, 8)}…</code>
           </span>
         </div>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-burnt sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-pine sm:text-3xl">
           {title}
         </h1>
-        <p className="mt-1.5 text-sm text-burnt sm:text-base">{subtitle}</p>
+        <p className="mt-1.5 text-sm text-ink sm:text-base">{subtitle}</p>
       </section>
 
       {children}

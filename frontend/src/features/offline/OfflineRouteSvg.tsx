@@ -25,7 +25,7 @@ export function OfflineRouteSvg({
 
   if (allPoints.length < 2) {
     return (
-      <div className="rounded-2xl border border-concrete bg-concrete p-6 text-center text-sm text-burnt/85">
+      <div className="rounded-xl border border-linen bg-card p-6 text-center text-sm text-muted">
         No offline route geometry available.
       </div>
     );
@@ -83,23 +83,23 @@ export function OfflineRouteSvg({
   return (
     <div
       data-testid="offline-route-svg"
-      className="space-y-4 rounded-2xl border border-burnt/60 bg-concrete p-4"
+      className="space-y-4 rounded-xl border border-leaf/70 bg-card p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-extrabold uppercase tracking-wider text-burnt">{title}</h3>
-        <span className="text-xs text-burnt/85">Map tiles offline — vector corridor view</span>
+        <h3 className="text-sm font-extrabold uppercase tracking-wider text-pine">{title}</h3>
+        <span className="text-xs text-muted">Map tiles offline — vector corridor view</span>
       </div>
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="Route fog segments vector diagram"
-        className="h-56 w-full rounded-xl border border-concrete bg-sage"
+        className="h-56 w-full rounded-xl border border-linen bg-canvas"
       >
         {geometry.length >= 2 ? (
           <polyline
             fill="none"
-            stroke="#A7A7A7"
+            stroke="#C5D5BA"
             strokeWidth="8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -126,12 +126,12 @@ export function OfflineRouteSvg({
 
         {kmMarkers.map((m, idx) => (
           <g key={`${m.km}-${idx}`}>
-            <circle cx={m.x} cy={m.y} r="4" fill="#A7A7A7" stroke="#CC5500" strokeWidth="1.5" />
+            <circle cx={m.x} cy={m.y} r="4" fill="#E4EBDD" stroke="#496344" strokeWidth="1.5" />
             <text
               x={m.x}
               y={Math.max(14, m.y - 8)}
               textAnchor="middle"
-              fill="#CC5500"
+              fill="#496344"
               fontSize="10"
               fontWeight="700"
             >
@@ -151,7 +151,7 @@ export function OfflineRouteSvg({
                   x={rx}
                   y={Math.min(height - 6, ry + 18)}
                   textAnchor="middle"
-                  fill="#FCA5A5"
+                  fill="#991B1B"
                   fontSize="10"
                   fontWeight="800"
                 >
@@ -163,12 +163,12 @@ export function OfflineRouteSvg({
       </svg>
 
       <div className="space-y-2">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-burnt">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-pine">
           Offline Hazard List ({hazardSegments.length} fog segments, {reports.length} reports)
         </h4>
 
         {hazardSegments.length === 0 && reports.length === 0 ? (
-          <p className="text-sm text-burnt/85">No fog reported along this saved route.</p>
+          <p className="text-sm text-muted">No fog reported along this saved route.</p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
             {reports
@@ -195,15 +195,15 @@ export function OfflineRouteSvg({
               return (
                 <li
                   key={seg.segment_id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-concrete bg-sage px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-linen bg-canvas px-3 py-2 text-xs"
                 >
-                  <span className="font-bold text-burnt">
+                  <span className="font-bold text-ink">
                     {typeof seg.start_km === 'number' && typeof seg.end_km === 'number'
                       ? `km ${seg.start_km}–${seg.end_km}`
                       : `Segment ${seg.index + 1}`}{' '}
                     · {token.label}
                   </span>
-                  <span className="text-burnt/85">
+                  <span className="text-muted">
                     {seg.advisory_speed_kmh
                       ? `Advisory ${seg.advisory_speed_kmh} km/h`
                       : token.visibilityRange}

@@ -13,7 +13,7 @@ from pymongo.errors import PyMongoError
 
 from app.config import get_settings
 from app.core.errors import ApiError
-from app.db import get_database
+from app.db import get_database, is_db_available, mark_db_unavailable
 from app.models.schemas import GeocodeResult
 
 logger = logging.getLogger("fogguard.geocode")
@@ -159,7 +159,9 @@ class GeocodeService:
         self._rate_limiter = rate_limiter or _rate_limiter
 
     def _resolve_db(self) -> Any:
-        return self._db if self._db is not None else get_database()
+        if self._db is not None:
+            return self._db
+        return get_database() if is_db_available() else None
 
     async def search(self, query: str, limit: int = 5) -> list[GeocodeResult]:
         cleaned = " ".join(query.strip().split())
@@ -176,6 +178,9 @@ class GeocodeService:
             try:
                 cached = await db["obs_cache"].find_one({"key": key})
             except PyMongoError as exc:
+                if self._db is None:
+                    mark_db_unavailable()
+                    db = None
                 logger.warning("Unable to read geocode cache: %s", type(exc).__name__)
 
         if cached and _is_fresh(cached, now):
@@ -197,7 +202,7 @@ class GeocodeService:
                     raw_items = await _request_nominatim(client, params, self._rate_limiter)
 
             results = _parse_nominatim_items(raw_items)
-            if db is not None:
+            if db is not None and results:
                 try:
                     await db["obs_cache"].update_one(
                         {"key": key},
@@ -213,6 +218,9 @@ class GeocodeService:
                         upsert=True,
                     )
                 except PyMongoError as exc:
+                    if self._db is None:
+                        mark_db_unavailable()
+                        db = None
                     logger.warning("Unable to write geocode cache: %s", type(exc).__name__)
             await _update_nominatim_health(db, "ok", now_iso, "Nominatim geocoding active")
             return results

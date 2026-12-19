@@ -99,13 +99,21 @@ export function createApiClient(config: ApiClientConfig = {}) {
 
       if (!response.ok) {
         const errorBody = await parseErrorBody(response);
-        const message =
+        const fastApiErrorMsg =
           typeof errorBody === 'object' &&
+          errorBody !== null &&
+          'error' in errorBody &&
+          typeof (errorBody as { error?: { message?: unknown } }).error?.message === 'string'
+            ? (errorBody as { error: { message: string } }).error.message
+            : null;
+        const message =
+          fastApiErrorMsg ??
+          (typeof errorBody === 'object' &&
           errorBody !== null &&
           'detail' in errorBody &&
           typeof (errorBody as { detail: unknown }).detail === 'string'
             ? (errorBody as { detail: string }).detail
-            : `HTTP ${response.status} ${response.statusText}`.trim();
+            : `HTTP ${response.status} ${response.statusText}`.trim());
         throw new ServerError(response.status, message, errorBody);
       }
 

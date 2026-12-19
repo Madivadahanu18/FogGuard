@@ -5,8 +5,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from pymongo.errors import PyMongoError
+
 from app.core.geo import haversine_km, snap_point_to_polyline
+from app.db import mark_db_unavailable
 from app.models.schemas import StoppedTraffic
+from app.services.routing import get_fallback_route
 
 RECENT_WINDOW_MINUTES = 3
 PRIOR_SPEED_WINDOW_MINUTES = 5
@@ -133,15 +137,30 @@ def detect_stopped_traffic(
 
 async def get_stopped_traffic_for_route(db: Any, route_id: str) -> list[StoppedTraffic]:
     """Load route geometry and recent telemetry from MongoDB to detect stopped traffic."""
-    route_doc = await db["routes"].find_one({"route_id": route_id})
+    route_doc = None
+    if db is not None:
+        try:
+            route_doc = await db["routes"].find_one({"route_id": route_id})
+        except PyMongoError:
+            mark_db_unavailable()
+            db = None
+    if route_doc is None:
+        route_doc = get_fallback_route(route_id)
     if not route_doc:
         return []
     geometry = route_doc.get("geometry") or []
     if len(geometry) < 2:
         return []
 
+    if db is None:
+        return []
+
     now = datetime.now(timezone.utc)
     lookback = now - timedelta(minutes=RECENT_WINDOW_MINUTES + PRIOR_SPEED_WINDOW_MINUTES)
-    cursor = db["telemetry"].find({"created_at": {"$gte": lookback}})
-    pings = await cursor.to_list(length=2000)
+    try:
+        cursor = db["telemetry"].find({"created_at": {"$gte": lookback}})
+        pings = await cursor.to_list(length=2000)
+    except PyMongoError:
+        mark_db_unavailable()
+        return []
     return detect_stopped_traffic(route_id, geometry, pings, now=now)

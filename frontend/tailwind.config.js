@@ -4,9 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        sage: '#9CAF88',
-        concrete: '#A7A7A7',
-        burnt: '#CC5500',
+        canvas: '#F3F6EF',
+        card: '#E4EBDD',
+        leaf: '#C5D5BA',
+        moss: '#829B72',
+        pine: '#496344',
+        linen: '#E9E9E2',
+        ink: '#263326',
+        muted: '#687365',
       },
     },
   },

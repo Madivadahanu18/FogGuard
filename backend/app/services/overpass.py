@@ -13,7 +13,7 @@ from pymongo.errors import PyMongoError
 from app.config import get_settings
 from app.core.errors import ApiError
 from app.core.geo import haversine_km
-from app.db import get_database
+from app.db import get_database, is_db_available
 from app.models.schemas import Poi, PoiType
 
 logger = logging.getLogger("fogguard.overpass")
@@ -313,7 +313,7 @@ class OverpassService:
     def _resolve_db(self) -> Any:
         if self._db is not None:
             return self._db
-        return get_database()
+        return get_database() if is_db_available() else None
 
     async def get_pois_with_meta(
         self, lat: float, lon: float, radius_km: float, types: list[PoiType]

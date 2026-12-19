@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 from typing import Any
+
+from pymongo.errors import PyMongoError
 
 from app.core.errors import ApiError
 from app.core.fog import FogLevel, classify_fog_level, compute_advisory_speed_kmh
 from app.core.geo import haversine_km
+from app.db import mark_db_unavailable
 from app.models.schemas import ConfidenceLevel, Segment, Weather
 from app.services.open_meteo import OpenMeteoService
+from app.services.routing import get_fallback_route
 from app.services.segments import split_polyline_into_segments
+
+logger = logging.getLogger("fogguard.fusion")
 
 REPORT_RADIUS_KM = 1.5
 VISIBILITY_CLASS_TO_METRES: dict[FogLevel, float] = {
@@ -82,7 +89,17 @@ async def build_route_segments(
     weather_service: OpenMeteoService | None = None,
 ) -> list[Segment]:
     """Load route geometry, split into ~2 km segments, fetch weather & reports, and fuse."""
-    route_doc = await db["routes"].find_one({"route_id": route_id})
+    route_doc: dict[str, Any] | None = None
+    active_db = db
+    if active_db is not None:
+        try:
+            route_doc = await active_db["routes"].find_one({"route_id": route_id})
+        except PyMongoError as exc:
+            mark_db_unavailable()
+            active_db = None
+            logger.warning("Unable to read route %s from MongoDB: %s", route_id, type(exc).__name__)
+    if route_doc is None:
+        route_doc = get_fallback_route(route_id)
     if not route_doc:
         raise ApiError(404, "ROUTE_NOT_FOUND", "Route not found or expired.")
 
@@ -94,7 +111,7 @@ async def build_route_segments(
     now = datetime.now(timezone.utc)
     now_iso = now.isoformat()
 
-    weather_svc = weather_service or OpenMeteoService(db=db)
+    weather_svc = weather_service or OpenMeteoService(db=active_db)
     sample_points = [(seg["mid_lat"], seg["mid_lon"]) for seg in raw_segments]
     weathers: list[Weather | None]
     try:
@@ -106,23 +123,27 @@ async def build_route_segments(
     lons = [p[1] for p in sample_points]
     pad_deg = 0.05
     reports: list[dict[str, Any]] = []
-    if db is not None:
-        cursor = db["reports"].find(
-            {
-                "location": {
-                    "$geoWithin": {
-                        "$box": [
-                            [min(lons) - pad_deg, min(lats) - pad_deg],
-                            [max(lons) + pad_deg, max(lats) + pad_deg],
-                        ]
-                    }
-                },
-                "status": {"$ne": "dismissed"},
-                "dismissed": {"$ne": True},
-                "expires_at": {"$gt": now},
-            }
-        )
-        reports = await cursor.to_list(length=500)
+    if active_db is not None:
+        try:
+            cursor = active_db["reports"].find(
+                {
+                    "location": {
+                        "$geoWithin": {
+                            "$box": [
+                                [min(lons) - pad_deg, min(lats) - pad_deg],
+                                [max(lons) + pad_deg, max(lats) + pad_deg],
+                            ]
+                        }
+                    },
+                    "status": {"$ne": "dismissed"},
+                    "dismissed": {"$ne": True},
+                    "expires_at": {"$gt": now},
+                }
+            )
+            reports = await cursor.to_list(length=500)
+        except PyMongoError as exc:
+            mark_db_unavailable()
+            logger.warning("Unable to load route reports: %s", type(exc).__name__)
 
     fused: list[Segment] = []
     for idx, seg in enumerate(raw_segments):

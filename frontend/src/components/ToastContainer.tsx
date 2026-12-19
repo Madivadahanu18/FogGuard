@@ -15,28 +15,28 @@ const VARIANT_STYLES: Record<
   }
 > = {
   info: {
-    container: 'border-burnt bg-concrete text-burnt ring-1 ring-concrete',
+    container: 'border-pine/30 border-l-moss bg-canvas text-ink ring-1 ring-leaf/60',
     icon: Info,
-    iconClass: 'text-burnt',
-    titleClass: 'text-burnt',
-    descClass: 'text-burnt/85',
-    closeClass: 'text-burnt hover:bg-sage/40',
+    iconClass: 'text-pine',
+    titleClass: 'text-ink',
+    descClass: 'text-muted',
+    closeClass: 'text-pine hover:bg-leaf/50',
   },
   success: {
-    container: 'border-burnt bg-concrete text-burnt ring-1 ring-concrete',
+    container: 'border-pine/30 border-l-moss bg-canvas text-ink ring-1 ring-leaf/60',
     icon: CheckCircle2,
-    iconClass: 'text-burnt',
-    titleClass: 'text-burnt',
-    descClass: 'text-burnt/85',
-    closeClass: 'text-burnt hover:bg-sage/40',
+    iconClass: 'text-pine',
+    titleClass: 'text-ink',
+    descClass: 'text-muted',
+    closeClass: 'text-pine hover:bg-leaf/50',
   },
   warning: {
-    container: 'border-burnt bg-concrete text-burnt ring-1 ring-concrete',
+    container: 'border-amber-500 border-l-amber-500 bg-canvas text-ink ring-1 ring-amber-400/50',
     icon: TriangleAlert,
-    iconClass: 'text-burnt',
-    titleClass: 'text-burnt',
-    descClass: 'text-burnt/85',
-    closeClass: 'text-burnt hover:bg-sage/40',
+    iconClass: 'text-amber-700',
+    titleClass: 'text-ink',
+    descClass: 'text-muted',
+    closeClass: 'text-pine hover:bg-leaf/50',
   },
   error: {
     container: 'border-red-300 bg-red-700 text-white ring-1 ring-red-400',
@@ -84,7 +84,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
               toast.action?.onClick();
               dismissToast(toast.id);
             }}
-            className="mt-2 inline-flex min-h-[32px] items-center rounded-lg bg-burnt px-3 py-1 text-xs font-extrabold text-sage hover:bg-burnt/85"
+            className="mt-2 inline-flex min-h-[32px] items-center rounded-lg bg-moss px-3 py-1 text-xs font-extrabold text-ink transition-colors hover:bg-pine hover:text-canvas"
           >
             {toast.action.label}
           </button>

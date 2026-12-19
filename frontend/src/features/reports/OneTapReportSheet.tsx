@@ -39,7 +39,7 @@ const REPORT_BUTTONS: Array<{
     type: 'fog',
     label: 'Fog',
     icon: CloudFog,
-    accent: 'border-burnt bg-sage text-burnt hover:bg-sage/80',
+    accent: 'border-pine/40 bg-canvas text-pine hover:bg-leaf/50',
   },
   {
     type: 'accident',
@@ -51,19 +51,19 @@ const REPORT_BUTTONS: Array<{
     type: 'stopped_vehicle',
     label: 'Stopped vehicle',
     icon: CarFront,
-    accent: 'border-burnt bg-sage text-burnt hover:bg-sage/80',
+    accent: 'border-pine/40 bg-canvas text-pine hover:bg-leaf/50',
   },
   {
     type: 'obstacle',
     label: 'Obstacle',
     icon: Construction,
-    accent: 'border-burnt bg-sage text-burnt hover:bg-sage/80',
+    accent: 'border-pine/40 bg-canvas text-pine hover:bg-leaf/50',
   },
   {
     type: 'animal',
     label: 'Animal',
     icon: PawPrint,
-    accent: 'border-burnt bg-sage text-burnt hover:bg-sage/80',
+    accent: 'border-pine/40 bg-canvas text-pine hover:bg-leaf/50',
   },
 ];
 
@@ -119,13 +119,13 @@ export function OneTapReportSheet({
   return (
     <section
       aria-label="One-tap hazard reporting"
-      className="rounded-2xl border border-burnt/60 bg-concrete p-4 sm:p-5"
+      className="rounded-xl border border-leaf/70 bg-card p-4 shadow-sm sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold text-burnt">One-Tap Report</h2>
-          <p className="text-xs text-burnt/85">
-            Reports remaining this 10 min window: <strong>{rateLimitRemaining} / 5</strong>
+          <h2 className="text-lg font-extrabold text-pine">One-Tap Report</h2>
+          <p className="text-xs text-muted">
+            Reports remaining this 10 min window: <strong className="text-ink">{rateLimitRemaining} / 5</strong>
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export function OneTapReportSheet({
           onClick={() => void onVoiceReport()}
           disabled={submitting || listeningVoice || blocked}
           data-testid="report-voice-btn"
-          className="inline-flex min-h-[56px] items-center gap-2 rounded-xl bg-burnt px-4 py-2.5 text-sm font-black text-sage hover:bg-burnt/85 disabled:bg-concrete/60 disabled:text-burnt/50"
+          className="inline-flex min-h-[56px] items-center gap-2 rounded-xl bg-moss px-4 py-2.5 text-sm font-black text-ink transition-colors hover:bg-pine hover:text-canvas disabled:bg-linen disabled:text-muted/60"
         >
           <Mic className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>
@@ -151,7 +151,7 @@ export function OneTapReportSheet({
         <div
           role="alert"
           data-testid="gps-accuracy-warning"
-          className="mt-3 flex items-start gap-2.5 rounded-xl border-2 border-red-700 bg-sage p-3 text-sm font-medium text-burnt"
+          className="mt-3 flex items-start gap-2.5 rounded-xl border-2 border-red-700 bg-canvas p-3 text-sm font-medium text-ink"
         >
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
           <span>{gpsBlockedReason}</span>
@@ -162,7 +162,7 @@ export function OneTapReportSheet({
         <div
           role="alert"
           data-testid="rate-limit-warning"
-          className="mt-3 rounded-xl border border-burnt bg-sage p-3 text-sm font-medium text-burnt"
+          className="mt-3 rounded-xl border border-amber-600 bg-canvas p-3 text-sm font-medium text-ink"
         >
           {rateLimitMessage}
         </div>
@@ -181,9 +181,9 @@ export function OneTapReportSheet({
               data-testid={`report-btn-${btn.type}`}
               aria-expanded={btn.type === 'fog' ? fogExpanded : undefined}
               className={clsx(
-                'flex min-h-[64px] items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3 text-base font-extrabold transition-colors disabled:border-concrete disabled:bg-concrete/60 disabled:text-burnt/50',
+                'flex min-h-[64px] items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3 text-base font-extrabold transition-colors disabled:border-linen disabled:bg-linen disabled:text-muted/60',
                 btn.accent,
-                isFogOpen && 'ring-2 ring-burnt',
+                isFogOpen && 'ring-2 ring-pine',
               )}
             >
               <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
@@ -196,9 +196,9 @@ export function OneTapReportSheet({
       {fogExpanded ? (
         <div
           data-testid="fog-visibility-picker"
-          className="mt-4 rounded-xl border border-burnt/60 bg-sage p-4"
+          className="mt-4 rounded-xl border border-leaf bg-leaf/40 p-4"
         >
-          <p className="text-sm font-bold text-burnt">
+          <p className="text-sm font-bold text-pine">
             Optional visibility estimate (tap to submit fog report):
           </p>
           <div className="mt-3 flex flex-wrap gap-2.5">
@@ -213,10 +213,10 @@ export function OneTapReportSheet({
                 }}
                 data-testid={`fog-vis-${opt.value}`}
                 className={clsx(
-                  'min-h-[48px] rounded-xl border px-4 py-2 text-sm font-bold disabled:border-concrete disabled:bg-concrete/60 disabled:text-burnt/50',
+                  'min-h-[48px] rounded-xl border px-4 py-2 text-sm font-bold transition-colors disabled:border-linen disabled:bg-linen disabled:text-muted/60',
                   selectedVisibility === opt.value
-                    ? 'border-burnt bg-burnt text-sage ring-2 ring-burnt'
-                    : 'border-burnt bg-sage text-burnt hover:bg-sage/80',
+                    ? 'border-pine bg-moss text-ink ring-2 ring-pine'
+                    : 'border-pine/40 bg-canvas text-pine hover:bg-leaf/60',
                 )}
               >
                 {opt.label}
@@ -227,7 +227,7 @@ export function OneTapReportSheet({
               disabled={submitting || blocked}
               onClick={() => void handleSubmitFog(undefined)}
               data-testid="fog-vis-skip"
-              className="min-h-[48px] rounded-xl border border-burnt bg-sage px-4 py-2 text-sm font-bold text-burnt hover:bg-sage/80 disabled:border-concrete disabled:bg-concrete/60 disabled:text-burnt/50"
+              className="min-h-[48px] rounded-xl border border-pine/40 bg-canvas px-4 py-2 text-sm font-bold text-pine transition-colors hover:bg-leaf/60 disabled:border-linen disabled:bg-linen disabled:text-muted/60"
             >
               Submit without estimate
             </button>
@@ -236,7 +236,7 @@ export function OneTapReportSheet({
       ) : null}
 
       <div className="mt-4">
-        <label htmlFor="report-note-input" className="block text-xs font-semibold text-burnt/85">
+        <label htmlFor="report-note-input" className="block text-xs font-semibold text-muted">
           Optional short note (for stationary passengers/stops)
         </label>
         <input
@@ -246,7 +246,7 @@ export function OneTapReportSheet({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="e.g. Zero visibility near toll plaza exit"
-          className="mt-1.5 w-full rounded-xl border border-burnt bg-concrete px-3 py-2 text-sm text-burnt placeholder:text-burnt/70"
+          className="mt-1.5 w-full rounded-xl border border-moss/60 bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted"
         />
       </div>
     </section>

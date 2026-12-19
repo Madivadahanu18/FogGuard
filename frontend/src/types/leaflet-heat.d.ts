@@ -1,19 +1,4 @@
-declare module 'leaflet.heat';
+// leaflet.heat@1.0.1 ships its own ES module TypeScript definitions (HeatLayer, HeatLayerOptions, HeatLatLng)
+// at leaflet.heat/dist/types/HeatLayer.d.ts and no longer attaches L.heatLayer to the global Leaflet namespace.
+export type { HeatLatLng, HeatLayerOptions } from 'leaflet.heat';
 
-import type * as L from 'leaflet';
-
-declare module 'leaflet' {
-  export interface HeatLayerOptions {
-    minOpacity?: number;
-    maxZoom?: number;
-    max?: number;
-    radius?: number;
-    blur?: number;
-    gradient?: Record<number, string>;
-  }
-
-  export function heatLayer(
-    latlngs: Array<[number, number] | [number, number, number]>,
-    options?: HeatLayerOptions,
-  ): L.Layer;
-}

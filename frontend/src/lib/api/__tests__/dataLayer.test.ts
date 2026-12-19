@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createApiClient, NetworkError, ServerError, TimeoutError } from '@/lib/api/apiClient';
+import { DEMO_ROUTE } from '@/lib/api/demoFixtures';
 import { DemoProvider } from '@/lib/api/DemoProvider';
 import { LiveProvider } from '@/lib/api/LiveProvider';
 import { selectProvider } from '@/lib/api/useProvider';
@@ -49,22 +50,33 @@ test('apiClient throws NetworkError when both attempts fail', async () => {
   assert.equal(attempts, 2);
 });
 
-test('apiClient throws ServerError without retrying on HTTP 500', async () => {
+test('apiClient throws ServerError without retrying on HTTP 500 and extracts FastAPI error envelope', async () => {
   let attempts = 0;
   const client = createApiClient({
     baseUrl: 'https://api.example.com',
     fetchImpl: async () => {
       attempts += 1;
-      return new Response(JSON.stringify({ detail: 'Internal error' }), {
-        status: 500,
-        headers: { 'content-type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'DB_UNAVAILABLE',
+            message: 'Database temporarily unavailable.',
+          },
+        }),
+        {
+          status: 503,
+          headers: { 'content-type': 'application/json' },
+        },
+      );
     },
   });
 
   await assert.rejects(
     () => client.get('/api/admin/stats'),
-    (err: unknown) => err instanceof ServerError && err.status === 500,
+    (err: unknown) =>
+      err instanceof ServerError &&
+      err.status === 503 &&
+      err.message === 'Database temporarily unavailable.',
   );
   assert.equal(attempts, 1);
 });
@@ -230,16 +242,32 @@ test('DemoProvider returns scripted NH65 Vijayawada->Hyderabad corridor and POIs
   assert.equal(emergency.data.highway_helpline, '1033');
 });
 
-test('selectProvider and store mode switching toggle between LiveProvider and DemoProvider', () => {
-  useAppStore.getState().setMode('live');
-  assert.equal(selectProvider(useAppStore.getState().mode).kind, 'live');
-
-  useAppStore.getState().toggleMode();
-  assert.equal(useAppStore.getState().mode, 'demo');
+test('selectProvider and store mode switching toggle between LiveProvider and DemoProvider and reset stale routes', () => {
+  useAppStore.getState().setMode('demo');
+  useAppStore.getState().setCurrentRoute(DEMO_ROUTE);
   assert.equal(selectProvider(useAppStore.getState().mode).kind, 'demo');
 
-  useAppStore.getState().setMode('live');
+  useAppStore.getState().toggleMode();
+  assert.equal(useAppStore.getState().mode, 'live');
+  assert.equal(useAppStore.getState().currentRoute, null);
   assert.equal(selectProvider(useAppStore.getState().mode).kind, 'live');
+});
+
+test('LiveProvider.getPois clamps radius_km to backend max 25', async () => {
+  let requestedUrl = '';
+  const client = createApiClient({
+    baseUrl: 'https://api.example.com',
+    fetchImpl: (async (input: RequestInfo | URL) => {
+      requestedUrl = String(input);
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch,
+  });
+  const provider = new LiveProvider(client, new CacheStore(createMemoryCacheBackend()));
+  await provider.getPois({ lat: 13.08, lon: 80.27, radius_km: 300 });
+  assert.ok(requestedUrl.includes('radius_km=25'));
 });
 
 test('formatRelativeAge formats minute ages cleanly', () => {

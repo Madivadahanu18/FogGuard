@@ -56,8 +56,17 @@ export const useAppStore = create<AppState>((set) => ({
   isOnline: getInitialOnline(),
   crashPromptOpen: false,
 
-  setMode: (mode) => set({ mode }),
-  toggleMode: () => set((state) => ({ mode: state.mode === 'live' ? 'demo' : 'live' })),
+  setMode: (mode) =>
+    set((state) =>
+      state.mode === mode ? {} : { mode, currentRoute: null, segments: [], reports: [] },
+    ),
+  toggleMode: () =>
+    set((state) => ({
+      mode: state.mode === 'live' ? 'demo' : 'live',
+      currentRoute: null,
+      segments: [],
+      reports: [],
+    })),
   setCurrentRoute: (currentRoute) => set({ currentRoute }),
   setSegments: (segments) => set({ segments }),
   setReports: (reports) => set({ reports }),

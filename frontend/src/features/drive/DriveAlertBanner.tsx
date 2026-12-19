@@ -47,7 +47,7 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
           ? 'border-orange-300 bg-orange-950/90 text-orange-50'
           : isMist
             ? 'border-yellow-300 bg-yellow-950/90 text-yellow-50'
-            : 'border-concrete bg-concrete text-burnt';
+            : 'border-leaf bg-card text-ink';
 
   let headline = 'No fog reported';
   if (isStoppedTraffic && primaryHazard) {
@@ -77,7 +77,7 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
       <div
         className={clsx(
           'mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium sm:text-base',
-          hasSafetyAlert ? 'text-white/95' : 'text-burnt',
+          hasSafetyAlert ? 'text-white/95' : 'text-ink',
         )}
       >
         <span>{visibilityText}</span>
@@ -86,14 +86,14 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
           fetchedAt={primaryHazard?.updatedAt ?? dataUpdatedAt}
           confidence={primaryHazard?.confidence ?? dataConfidence}
           stale={stale}
-          className={clsx('text-sm', hasSafetyAlert ? 'text-white/95' : 'text-burnt')}
+          className={clsx('text-sm', hasSafetyAlert ? 'text-white/95' : 'text-ink')}
         />
       </div>
 
       <p
         className={clsx(
           'mt-2 text-base font-bold sm:text-lg',
-          hasSafetyAlert ? 'text-white' : 'text-burnt',
+          hasSafetyAlert ? 'text-white' : 'text-pine',
         )}
       >
         {effectiveAdvisorySpeedKmh !== null
@@ -104,7 +104,7 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
       <div
         className={clsx(
           'mt-3 flex flex-col gap-1.5 border-t pt-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5',
-          hasSafetyAlert ? 'border-white/20' : 'border-burnt/20',
+          hasSafetyAlert ? 'border-white/20' : 'border-leaf',
         )}
       >
         {nearestOffRoadStop ? (
@@ -122,7 +122,7 @@ export function DriveAlertBanner({ context }: DriveAlertBannerProps) {
             ) : null}
           </div>
         ) : (
-          <div className={hasSafetyAlert ? 'text-white/80' : 'text-burnt/85'}>
+          <div className={hasSafetyAlert ? 'text-white/80' : 'text-muted'}>
             🅿️ Off-road stop: scanning corridor ahead
           </div>
         )}

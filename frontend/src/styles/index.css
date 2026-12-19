@@ -15,7 +15,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 3px solid #cc5500;
+    outline: 3px solid #496344;
     outline-offset: 2px;
   }
 }

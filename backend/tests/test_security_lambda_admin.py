@@ -68,9 +68,10 @@ def test_unhandled_exception_hides_stack_trace_and_no_secret_in_logs(
 
     client = TestClient(app, raise_server_exceptions=False)
     with caplog.at_level(logging.INFO):
-        res = client.get("/api/_boom")
+        res = client.get("/api/_boom", headers={"Origin": "http://localhost:5173"})
 
     assert res.status_code == 500
+    assert res.headers.get("access-control-allow-origin") == "http://localhost:5173"
     body = res.json()
     assert body == {
         "error": {

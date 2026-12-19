@@ -27,7 +27,7 @@ function RouteFallback() {
   return (
     <div
       role="status"
-      className="mx-auto max-w-4xl rounded-2xl border border-burnt/60 bg-concrete p-8 text-center text-sm text-burnt"
+      className="mx-auto max-w-4xl rounded-xl border border-leaf/70 bg-card p-8 text-center text-sm text-muted shadow-sm"
     >
       Loading view…
     </div>
@@ -36,12 +36,12 @@ function RouteFallback() {
 
 function NotFoundPage() {
   return (
-    <div className="mx-auto max-w-lg rounded-2xl border border-burnt/60 bg-concrete p-6 text-center">
-      <h1 className="text-xl font-bold text-burnt">Page not found</h1>
-      <p className="mt-2 text-sm text-burnt">The requested route does not exist in FogGuard.</p>
+    <div className="mx-auto max-w-lg rounded-xl border border-leaf/70 bg-card p-6 text-center shadow-sm">
+      <h1 className="text-xl font-bold text-pine">Page not found</h1>
+      <p className="mt-2 text-sm text-ink">The requested route does not exist in FogGuard.</p>
       <Link
         to="/"
-        className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-burnt px-4 py-2 text-sm font-bold text-sage hover:bg-burnt/85"
+        className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-moss px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-pine hover:text-canvas"
       >
         Back to Plan trip
       </Link>

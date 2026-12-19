@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -12,7 +13,7 @@ from pymongo.errors import PyMongoError
 
 from app.config import get_settings
 from app.core.errors import ApiError
-from app.db import get_database
+from app.db import get_database, is_db_available, mark_db_unavailable
 from app.models.schemas import LatLon, RouteRequest, RouteSummary
 
 logger = logging.getLogger("fogguard.routing")
@@ -20,6 +21,24 @@ logger = logging.getLogger("fogguard.routing")
 OSRM_BASE_URL = "https://router.project-osrm.org/route/v1/driving"
 HTTP_TIMEOUT_SECONDS = 8.0
 CACHE_TTL_HOURS = 24
+MAX_MEMORY_ROUTES = 64
+_MEMORY_ROUTES: OrderedDict[str, dict[str, Any]] = OrderedDict()
+
+
+def store_fallback_route(doc: dict[str, Any]) -> None:
+    """Keep a bounded in-memory copy of live OSRM routes for DB-outage resilience."""
+    rid = str(doc["route_id"])
+    _MEMORY_ROUTES[rid] = dict(doc)
+    _MEMORY_ROUTES.move_to_end(rid)
+    while len(_MEMORY_ROUTES) > MAX_MEMORY_ROUTES:
+        _MEMORY_ROUTES.popitem(last=False)
+
+
+def get_fallback_route(route_id: str) -> dict[str, Any] | None:
+    doc = _MEMORY_ROUTES.get(route_id)
+    if doc is not None and _is_fresh(doc, datetime.now(timezone.utc)):
+        return dict(doc)
+    return None
 
 
 def build_route_id(origin: LatLon, destination: LatLon) -> str:
@@ -107,7 +126,9 @@ class RoutingService:
         self._http_client = http_client
 
     def _resolve_db(self) -> Any:
-        return self._db if self._db is not None else get_database()
+        if self._db is not None:
+            return self._db
+        return get_database() if is_db_available() else None
 
     async def get_or_create_route(self, payload: RouteRequest) -> RouteSummary:
         db = self._resolve_db()
@@ -120,10 +141,16 @@ class RoutingService:
             try:
                 cached = await db["routes"].find_one({"route_id": route_id})
             except PyMongoError as exc:
+                if self._db is None:
+                    mark_db_unavailable()
+                    db = None
                 logger.warning("Unable to read routes cache: %s", type(exc).__name__)
+        if cached is None:
+            cached = get_fallback_route(route_id)
 
         if cached and _is_fresh(cached, now):
             logger.info("route cache hit route_id=%s", route_id)
+            store_fallback_route(cached)
             return _doc_to_route_summary(cached)
 
         try:
@@ -159,10 +186,14 @@ class RoutingService:
                 "geometry": geometry,
                 "created_at": now,
             }
+            store_fallback_route(doc)
             if db is not None:
                 try:
                     await db["routes"].update_one({"route_id": route_id}, {"$set": doc}, upsert=True)
                 except PyMongoError as exc:
+                    if self._db is None:
+                        mark_db_unavailable()
+                        db = None
                     logger.warning("Unable to persist route %s: %s", route_id, type(exc).__name__)
             await _update_osrm_health(db, "ok", now_iso, "OSRM routing active")
             return _doc_to_route_summary(doc)

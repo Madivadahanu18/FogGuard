@@ -39,32 +39,32 @@ export function AdminKpiCards({ stats }: AdminKpiCardsProps) {
           return (
             <div
               key={card.label}
-              className="rounded-2xl border border-burnt/60 bg-concrete p-4 text-burnt"
+              className="rounded-xl border border-leaf/70 bg-card p-4 text-ink shadow-sm"
             >
-              <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-burnt/85">
+              <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-muted">
                 <span>{card.label}</span>
-                <Icon className="h-4 w-4 shrink-0 text-burnt" aria-hidden="true" />
+                <Icon className="h-4 w-4 shrink-0 text-pine" aria-hidden="true" />
               </div>
-              <div className="mt-2 text-3xl font-black tabular-nums text-burnt">{card.value}</div>
+              <div className="mt-2 text-3xl font-black tabular-nums text-pine">{card.value}</div>
             </div>
           );
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-burnt/60 bg-concrete px-4 py-3">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-burnt/85">
-          <Activity className="h-3.5 w-3.5 text-burnt" aria-hidden="true" />
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-leaf/70 bg-card px-4 py-3 shadow-sm">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
+          <Activity className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
           Reports by type:
         </span>
         {byTypeEntries.length === 0 ? (
-          <span className="text-xs text-burnt/85">No reports recorded</span>
+          <span className="text-xs text-muted">No reports recorded</span>
         ) : (
           byTypeEntries.map(([type, count]) => (
             <span
               key={type}
-              className="rounded-full border border-concrete bg-sage px-3 py-1 text-xs font-bold text-burnt"
+              className="rounded-full border border-linen bg-canvas px-3 py-1 text-xs font-bold text-ink"
             >
-              {type.replace('_', ' ')}: <strong className="text-burnt">{count}</strong>
+              {type.replace('_', ' ')}: <strong className="text-pine">{count}</strong>
             </span>
           ))
         )}

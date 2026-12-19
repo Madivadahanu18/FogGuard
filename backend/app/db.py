@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 import certifi
@@ -14,6 +15,23 @@ from app.config import get_settings
 logger = logging.getLogger("fogguard.db")
 
 _client: AsyncMongoClient[dict[str, Any]] | None = None
+_db_backoff_until: float = 0.0
+_DB_BACKOFF_SECONDS = 20.0
+
+
+def is_db_available() -> bool:
+    """Return False briefly after a connection failure to prevent cascading 5s timeouts."""
+    return time.monotonic() >= _db_backoff_until
+
+
+def mark_db_unavailable(seconds: float = _DB_BACKOFF_SECONDS) -> None:
+    global _db_backoff_until
+    _db_backoff_until = time.monotonic() + seconds
+
+
+def mark_db_available() -> None:
+    global _db_backoff_until
+    _db_backoff_until = 0.0
 
 
 def classify_mongo_error(exc: Exception) -> str:
@@ -109,8 +127,10 @@ async def ping_database() -> bool:
     try:
         db = get_database()
         await db.command("ping")
+        mark_db_available()
         return True
     except Exception as exc:
+        mark_db_unavailable()
         logger.warning("MongoDB ping failed: %s", classify_mongo_error(exc))
         return False
 
@@ -121,8 +141,10 @@ async def init_database() -> bool:
         db = get_database()
         await db.command("ping")
         await ensure_indexes(db)
+        mark_db_available()
         logger.info("MongoDB connected and indexes verified for db=%s", get_settings().MONGODB_DB)
         return True
     except Exception as exc:
+        mark_db_unavailable()
         logger.error("MongoDB initialization failed: %s", classify_mongo_error(exc))
         return False

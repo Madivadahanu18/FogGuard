@@ -1,11 +1,56 @@
+# Dependencies & virtual environments
 node_modules/
+.venv/
+venv/
+env/
+
+# Environment & secrets (keep templates)
 .env
 .env.*
 !.env.example
 Backend/.env
 backend/.env
-.venv/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+!Backend/.env.example
+!backend/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+
+# Python caches & test/coverage outputs
 __pycache__/
-dist/
-.coverage
+*.py[cod]
+*$py.class
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build outputs & TypeScript caches
+dist/
+dist-ssr/
+build/
+dev-dist/
+*.tsbuildinfo
+.vite/
+.eslintcache
+
+# Logs & OS/editor temporary files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+

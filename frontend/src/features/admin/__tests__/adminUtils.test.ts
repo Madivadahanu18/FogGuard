@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   filterAndSortReports,
-  formatLastSuccess,
   getReportStatus,
 } from '@/features/admin/adminUtils';
 import { DemoProvider } from '@/lib/api/DemoProvider';
@@ -67,11 +66,8 @@ test('getReportStatus and filterAndSortReports handle type, status, and chronolo
   );
 });
 
-test('DemoProvider verifyReport, dismissReport, and getSourcesHealth work deterministically', async () => {
+test('DemoProvider verifyReport, dismissReport, and getAdminStats work deterministically', async () => {
   const demo = new DemoProvider();
-  const health = await demo.getSourcesHealth();
-  assert.equal(health.data.length, 5);
-  assert.equal(health.data.filter((s) => s.status === 'degraded').length, 1);
 
   const verified = await demo.verifyReport('demo-report-fog-52');
   assert.equal(getReportStatus(verified), 'confirmed');
@@ -83,9 +79,4 @@ test('DemoProvider verifyReport, dismissReport, and getSourcesHealth work determ
   const stats = await demo.getAdminStats();
   assert.ok(stats.data.reports_24h >= 5);
   assert.ok(stats.data.reports_by_type);
-});
-
-test('formatLastSuccess formats minute ages', () => {
-  const now = Date.parse('2026-12-18T10:00:00.000Z');
-  assert.equal(formatLastSuccess('2026-12-18T09:42:00.000Z', now), 'last success 18 min ago');
 });

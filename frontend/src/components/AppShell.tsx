@@ -8,7 +8,6 @@ import {
   Info,
   MapPin,
   MessageSquareWarning,
-  Navigation,
   PhoneCall,
   ShieldCheck,
   Wifi,
@@ -33,7 +32,6 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Plan trip', shortLabel: 'Plan', icon: Compass, mobileNav: true },
-  { to: '/drive', label: 'Drive mode', shortLabel: 'Drive', icon: Navigation, mobileNav: true },
   { to: '/nearby', label: 'Nearby stops', shortLabel: 'Nearby', icon: MapPin, mobileNav: true },
   {
     to: '/report',
@@ -172,10 +170,10 @@ export function AppShell() {
   const mobileItems = NAV_ITEMS.filter((item) => item.mobileNav);
 
   return (
-    <div className="flex min-h-screen flex-col bg-sage text-burnt">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-burnt focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-sage"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-pine focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-canvas"
       >
         Skip to main content
       </a>
@@ -191,13 +189,13 @@ export function AppShell() {
           </div>
         ) : null}
 
-        <header className="border-b border-burnt/60 bg-sage text-burnt">
+        <header className="border-b border-leaf/70 bg-card/95 text-ink backdrop-blur">
           <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-2 px-3 sm:px-5">
             <Link
               to="/"
-              className="flex min-h-[44px] items-center gap-2 rounded-lg px-1.5 text-lg font-extrabold tracking-tight text-burnt hover:text-burnt/80"
+              className="flex min-h-[44px] items-center gap-2 rounded-lg px-1.5 text-lg font-extrabold tracking-tight text-pine transition-colors hover:text-pine/80"
             >
-              <CloudFog className="h-6 w-6 text-burnt" aria-hidden="true" />
+              <CloudFog className="h-6 w-6 text-pine" aria-hidden="true" />
               <span>FogGuard</span>
             </Link>
 
@@ -211,12 +209,12 @@ export function AppShell() {
                   'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors',
                   mode === 'demo'
                     ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300'
-                    : 'border-burnt bg-burnt text-sage hover:bg-burnt/85',
+                    : 'border-pine/30 bg-moss text-ink hover:bg-pine hover:text-canvas',
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className={clsx('h-2 w-2 rounded-full', mode === 'demo' ? 'bg-black' : 'bg-sage')}
+                  className={clsx('h-2 w-2 rounded-full', mode === 'demo' ? 'bg-black' : 'bg-ink')}
                 />
                 <span>{mode === 'demo' ? 'DEMO' : 'LIVE'}</span>
               </button>
@@ -224,12 +222,12 @@ export function AppShell() {
               <div
                 data-testid="online-indicator"
                 aria-live="polite"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-concrete bg-concrete px-2.5 py-1 text-xs font-semibold text-burnt"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-leaf/70 bg-linen px-2.5 py-1 text-xs font-semibold text-ink"
               >
                 {isOnline ? (
-                  <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Wifi className="h-3.5 w-3.5 text-pine" aria-hidden="true" />
                 ) : (
-                  <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  <WifiOff className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 )}
                 <span>{isOnline ? 'Online' : 'Offline'}</span>
               </div>
@@ -242,7 +240,7 @@ export function AppShell() {
       <div className="mx-auto flex w-full max-w-screen-2xl flex-1">
         <aside
           aria-label="Primary navigation"
-          className="hidden w-60 shrink-0 flex-col border-r border-burnt/60 bg-sage p-3 text-burnt md:flex"
+          className="hidden w-60 shrink-0 flex-col border-r border-leaf/70 bg-card/75 p-3 text-ink md:flex"
         >
           <nav className="flex flex-col gap-1.5">
             {NAV_ITEMS.map((item) => {
@@ -254,10 +252,10 @@ export function AppShell() {
                   end={item.to === '/'}
                   className={({ isActive }) =>
                     clsx(
-                      'flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors',
+                      'flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors',
                       isActive
-                        ? 'border border-burnt bg-burnt text-sage'
-                        : 'text-burnt hover:bg-concrete/60',
+                        ? 'border border-pine/25 bg-moss font-bold text-ink shadow-sm'
+                        : 'font-semibold text-ink/90 hover:bg-leaf/55 hover:text-pine',
                     )
                   }
                 >
@@ -290,9 +288,9 @@ export function AppShell() {
       {!isDrivingLocked ? (
         <nav
           aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-burnt/60 bg-concrete md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-leaf/70 bg-card md:hidden"
         >
-          <ul className="grid grid-cols-5">
+          <ul className="grid grid-cols-4">
             {mobileItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -302,8 +300,10 @@ export function AppShell() {
                     end={item.to === '/'}
                     className={({ isActive }) =>
                       clsx(
-                        'm-1 flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold transition-colors',
-                        isActive ? 'bg-burnt text-sage' : 'text-burnt hover:bg-sage/40',
+                        'm-1 flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] transition-colors',
+                        isActive
+                          ? 'bg-moss font-bold text-ink shadow-sm'
+                          : 'font-semibold text-muted hover:bg-leaf/45 hover:text-ink',
                       )
                     }
                   >
