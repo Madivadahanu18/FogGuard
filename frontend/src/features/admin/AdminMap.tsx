@@ -92,7 +92,7 @@ function HeatmapOverlay({
       return;
     }
     const size = map.getSize();
-    if (size.x <= 0 || size.y <= 0) {
+    if (size.x <= 0 || size.y <= 0 || typeof L === 'undefined' || !map.getPane('overlayPane')) {
       return;
     }
 
